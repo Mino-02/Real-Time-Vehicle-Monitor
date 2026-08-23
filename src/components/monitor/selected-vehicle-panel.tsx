@@ -54,7 +54,7 @@ function booleanTelemetryLabel(
   negativeLabel: string,
 ): string {
   if (value === null) {
-    return "No reportado";
+    return "Sin datos";
   }
 
   return value ? positiveLabel : negativeLabel;
@@ -129,12 +129,6 @@ export function SelectedVehiclePanel({
           position.speedKph,
         )} kilómetros por hora.`,
       );
-    } else if (Math.abs(previousPosition.speedKph - position.speedKph) >= 5) {
-      setLiveAnnouncement(
-        `${device.name} actualizó su velocidad a ${formatSpeed(
-          position.speedKph,
-        )} kilómetros por hora.`,
-      );
     }
 
     previousPositionRef.current = {
@@ -147,7 +141,7 @@ export function SelectedVehiclePanel({
     return (
       <section className="flex h-full min-h-64 items-center justify-center bg-surface p-6">
         <p className="text-center text-sm text-secondary">
-          Selecciona un vehículo para consultar su estado.
+          Selecciona un vehículo para ver sus datos.
         </p>
       </section>
     );
@@ -163,9 +157,7 @@ export function SelectedVehiclePanel({
       </div>
 
       <header className="border-b border-divider px-4 py-3">
-        <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted">
-          Vehículo seleccionado
-        </p>
+        <p className="text-xs font-medium text-muted">Vehículo seleccionado</p>
 
         <div className="mt-1 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -177,7 +169,7 @@ export function SelectedVehiclePanel({
             </h2>
 
             <p className="data-numeric mt-0.5 truncate text-xs text-muted">
-              {device.uniqueId}
+              ID {device.uniqueId}
             </p>
           </div>
 
@@ -213,12 +205,18 @@ export function SelectedVehiclePanel({
 
             <div>
               <p className="text-xs font-semibold">
-                Mostrando la última posición disponible
+                No se pudo actualizar la ubicación
               </p>
 
               <p className="mt-1 text-xs leading-5">
-                {positionState.error.message}
+                Mostrando la última posición recibida.
               </p>
+
+              {positionState.error.message && (
+                <p className="mt-1 text-xs leading-5">
+                  {positionState.error.message}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -227,11 +225,13 @@ export function SelectedVehiclePanel({
       {positionState.status === "error" && !position && (
         <div role="alert" className="p-4">
           <div className="border border-warning-border bg-warning-surface p-3 text-warning">
-            <p className="text-sm font-semibold">Datos no disponibles</p>
+            <p className="text-sm font-semibold">
+              No se pudieron cargar los datos del vehículo
+            </p>
 
             <p className="mt-1 text-xs leading-5">
               {positionState.error?.message ??
-                "No fue posible consultar la telemetría."}
+                "No se pudieron obtener los datos del vehículo."}
             </p>
 
             {positionState.error?.retryable && (
@@ -252,22 +252,21 @@ export function SelectedVehiclePanel({
         <div className="p-4">
           <div className="border border-divider bg-surface-subtle p-3">
             <p className="text-sm font-semibold text-foreground">
-              Sin telemetría
+              Sin datos de ubicación
             </p>
 
             <p className="mt-1 text-xs leading-5 text-secondary">
-              El dispositivo todavía no ha reportado ubicación, velocidad ni
-              rumbo.
+              Este vehículo aún no ha reportado ubicación, velocidad ni rumbo.
             </p>
           </div>
 
           <dl className="mt-4 grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2 xl:grid-cols-1">
             <DetailItem label="Modelo">
-              {device.model ?? "No registrado"}
+              {device.model ?? "No disponible"}
             </DetailItem>
 
             <DetailItem label="Categoría">
-              {device.category ?? "No registrada"}
+              {device.category ?? "No disponible"}
             </DetailItem>
 
             <DetailItem label="ID interno">
@@ -328,15 +327,14 @@ export function SelectedVehiclePanel({
                 />
 
                 <p className="text-xs leading-5">
-                  El dispositivo marcó esta posición como no válida. Puede
-                  representar una lectura GPS incompleta.
+                  El dispositivo reportó esta posición GPS como no válida.
                 </p>
               </div>
             </div>
           )}
 
           <dl className="grid gap-px overflow-hidden bg-divider sm:grid-cols-2 xl:grid-cols-1">
-            <DetailItem label="Última posición">
+            <DetailItem label="Último dato GPS">
               <span className="flex flex-col gap-0.5">
                 <time
                   dateTime={position.fixTime ?? undefined}
@@ -411,21 +409,19 @@ export function SelectedVehiclePanel({
             </DetailItem>
 
             <DetailItem label="Protocolo">
-              {position.protocol ?? "No reportado"}
+              {position.protocol ?? "No disponible"}
             </DetailItem>
           </dl>
 
-          {position.address && (
-            <div className="mt-3 border border-divider bg-surface-subtle p-3">
-              <p className="text-xs font-medium text-muted">
-                Dirección aproximada
-              </p>
+          <div className="mt-3 border border-divider bg-surface-subtle p-3">
+            <p className="text-xs font-medium text-muted">
+              Dirección aproximada
+            </p>
 
-              <p className="mt-1 wrap-break-word text-sm leading-6 text-foreground">
-                {position.address}
-              </p>
-            </div>
-          )}
+            <p className="mt-1 wrap-break-word text-sm leading-6 text-foreground">
+              {position.address ?? "Dirección no disponible"}
+            </p>
+          </div>
         </>
       )}
     </section>

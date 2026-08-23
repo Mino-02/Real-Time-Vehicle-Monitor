@@ -41,7 +41,7 @@ export function FleetSummary({ meta }: FleetSummaryProps) {
       iconClassName: "text-offline",
     },
     {
-      label: "Desconocido",
+      label: "Conexión desconocida",
       value: meta.unknown,
       icon: CircleHelp,
       iconClassName: "text-info",

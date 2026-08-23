@@ -72,7 +72,7 @@ const FILTER_OPTIONS: FilterOption[] = [
   },
   {
     value: "unknown",
-    label: "Desconocidos",
+    label: "Conexión desconocida",
     icon: CircleHelp,
   },
   {
@@ -335,7 +335,7 @@ export function VehicleList({
             </h2>
 
             <p className="mt-0.5 text-xs text-muted">
-              Selecciona una unidad para monitorearla.
+              Selecciona un vehículo para ver sus datos.
             </p>
           </div>
 
@@ -365,7 +365,7 @@ export function VehicleList({
             ref={searchInputRef}
             aria-keyshortcuts={shortcutsEnabled ? "/" : undefined}
             aria-controls="vehicle-results"
-            placeholder="Nombre, ID, modelo…"
+            placeholder="Buscar por nombre, ID o modelo"
             onChange={(event) => setQuery(event.target.value)}
             className="h-10 w-full rounded-control border border-control bg-surface pl-9 pr-10 text-sm text-foreground transition-colors duration-150 ease-out hover:border-control-hover"
           />
@@ -434,23 +434,9 @@ export function VehicleList({
       <div className="flex min-h-9 shrink-0 items-center justify-between gap-3 border-b border-divider px-3 py-2">
         <p aria-live="polite" aria-atomic="true" className="text-xs text-muted">
           {filteredDevices.length === 1
-            ? "1 resultado"
-            : `${filteredDevices.length} resultados`}
+            ? "1 vehículo"
+            : `${filteredDevices.length} vehículos`}
         </p>
-
-        {isFiltering && (
-          <span
-            role="status"
-            className="flex items-center gap-1.5 text-xs text-muted"
-          >
-            <LoaderCircle
-              aria-hidden="true"
-              size={13}
-              className="animate-spin motion-reduce:animate-none"
-            />
-            Actualizando
-          </span>
-        )}
       </div>
 
       {selectedDeviceExists && !selectedDeviceIsVisible && (
@@ -467,7 +453,7 @@ export function VehicleList({
             />
 
             <span className="truncate">
-              El vehículo seleccionado está oculto por los filtros.
+              El vehículo seleccionado no coincide con los filtros.
             </span>
           </p>
 
@@ -476,7 +462,7 @@ export function VehicleList({
             onClick={clearFilters}
             className="inline-flex min-h-8 shrink-0 items-center rounded-control px-2 text-xs font-semibold text-accent-content underline-offset-4 hover:bg-surface hover:underline"
           >
-            Mostrar
+            Limpiar filtros
           </button>
         </div>
       )}
@@ -541,8 +527,7 @@ export function VehicleList({
                         </p>
 
                         <p className="mt-0.5 truncate text-xs text-muted">
-                          {device.uniqueId}
-
+                          ID {device.uniqueId}
                           {device.model ? ` · ${device.model}` : ""}
                         </p>
                       </div>
@@ -574,11 +559,11 @@ export function VehicleList({
             />
 
             <h3 className="mt-3 text-sm font-semibold text-foreground">
-              No hay coincidencias
+              No hay vehículos que coincidan
             </h3>
 
             <p className="mt-1 text-sm leading-6 text-secondary">
-              Ajusta el texto de búsqueda o cambia el filtro de estado.
+              Ajusta la búsqueda o los filtros.
             </p>
 
             <button

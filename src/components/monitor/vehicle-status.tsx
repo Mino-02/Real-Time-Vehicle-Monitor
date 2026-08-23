@@ -48,7 +48,7 @@ export function VehicleStatus({
         }`}
       >
         <WifiOff aria-hidden="true" size={14} strokeWidth={1.8} />
-        Fuera de línea
+        Sin conexión
       </span>
     );
   }
@@ -79,7 +79,7 @@ export function VehicleStatus({
       }`}
     >
       <CircleHelp aria-hidden="true" size={14} strokeWidth={1.8} />
-      Estado desconocido
+      Conexión desconocida
     </span>
   );
 }

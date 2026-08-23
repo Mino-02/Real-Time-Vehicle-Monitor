@@ -67,7 +67,7 @@ function getStatusLabel(status: VehicleOperationalStatus): string {
       return "Sin conexión";
 
     case "unknown":
-      return "Estado desconocido";
+      return "Conexión desconocida";
 
     case "disabled":
       return "Deshabilitado";
@@ -184,7 +184,7 @@ function buildPopupContent(
 
   appendDetail("Rumbo", formatCourse(position.course));
 
-  appendDetail("Actualización", formatRelativeTimestamp(position.fixTime));
+  appendDetail("Último dato GPS", formatRelativeTimestamp(position.fixTime));
 
   container.append(heading, status, details);
 
@@ -202,7 +202,7 @@ function createMarkerLabel(
     `${statusLabel}.`,
     `${formatSpeed(position.speedKph)} kilómetros por hora.`,
     `Rumbo ${Math.round(position.course)} grados.`,
-    "Presiona Enter o Espacio para abrir el resumen.",
+    "Presiona Enter o Espacio para abrir los detalles.",
   ].join(" ");
 }
 
@@ -815,10 +815,10 @@ export function VehicleMap({
         aria-pressed={isFollowing}
         aria-label={
           isFollowing
-            ? "Seguimiento automático activo. Recentrar vehículo."
-            : "Recentrar y seguir vehículo."
+            ? "Centrar en el vehículo"
+            : "Centrar en el vehículo y reanudar seguimiento"
         }
-        title={isFollowing ? "Seguimiento activo" : "Recentrar vehículo"}
+        title={isFollowing ? "Centrar en el vehículo" : "Centrar y seguir"}
         onClick={recenterVehicle}
         className={`absolute right-3 top-3 z-800 inline-flex h-10 items-center gap-2 rounded-control border px-3 text-xs font-semibold shadow-overlay transition-colors duration-150 ease-out ${
           isFollowing
@@ -828,7 +828,7 @@ export function VehicleMap({
       >
         <LocateFixed aria-hidden="true" size={16} strokeWidth={1.8} />
 
-        <span>{isFollowing ? "Siguiendo" : "Recentrar"}</span>
+        <span>{isFollowing ? "Centrar" : "Centrar y seguir"}</span>
       </button>
 
       {isTilesLoading && (
@@ -853,7 +853,8 @@ export function VehicleMap({
           />
 
           <span>
-            La cartografía no cargó por completo. La posición sigue disponible.
+            La cartografía no se cargó por completo. La ubicación sigue
+            disponible.
           </span>
         </div>
       )}

@@ -161,9 +161,7 @@ export function LoginForm() {
         const errorCode = payload?.error?.code ?? "UNKNOWN_ERROR";
 
         setRequestError({
-          message:
-            payload?.error?.message ??
-            "No fue posible iniciar sesión. Vuelve a intentarlo.",
+          message: payload?.error?.message ?? "Reintenta.",
           retryable: RETRYABLE_ERROR_CODES.has(errorCode),
         });
 
@@ -177,8 +175,7 @@ export function LoginForm() {
       router.refresh();
     } catch {
       setRequestError({
-        message:
-          "No pudimos comunicarnos con el sistema. Revisa tu conexión y vuelve a intentarlo.",
+        message: "Revisa tu conexión y reintenta.",
         retryable: true,
       });
 
@@ -312,7 +309,7 @@ export function LoginForm() {
               className="mt-0.5 shrink-0"
             />
 
-            <span>Bloq Mayús está activado.</span>
+            <span>Bloq Mayús activado</span>
           </p>
         )}
 
@@ -349,7 +346,7 @@ export function LoginForm() {
             />
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">No pudimos iniciar sesión</p>
+              <p className="text-sm font-semibold">No se pudo iniciar sesión</p>
 
               <p className="mt-1 text-xs leading-5">{requestError.message}</p>
 
@@ -383,11 +380,11 @@ export function LoginForm() {
         )}
 
         <span aria-live="polite">
-          {status === "idle" && "Ingresar al monitor"}
+          {status === "idle" && "Iniciar sesión"}
 
-          {status === "loading" && "Verificando acceso…"}
+          {status === "loading" && "Iniciando sesión…"}
 
-          {status === "success" && "Acceso confirmado"}
+          {status === "success" && "Sesión iniciada"}
         </span>
       </button>
     </form>

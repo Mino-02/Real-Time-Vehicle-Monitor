@@ -46,7 +46,7 @@ export function MonitorSyncControls({
 
   if (hasUpdateWarning) {
     StatusIcon = CircleAlert;
-    statusLabel = "Actualización parcial";
+    statusLabel = "Actualización incompleta";
     statusClassName = "text-warning";
   } else if (isRefreshing) {
     StatusIcon = LoaderCircle;
@@ -54,7 +54,7 @@ export function MonitorSyncControls({
     statusClassName = "text-secondary";
   } else if (fleetState.status === "error") {
     StatusIcon = CircleAlert;
-    statusLabel = "Flota no disponible";
+    statusLabel = "Datos de flota no disponibles";
     statusClassName = "text-warning";
   } else if (fleetState.status === "success") {
     StatusIcon = Truck;
@@ -87,7 +87,7 @@ export function MonitorSyncControls({
 
       <button
         type="button"
-        aria-label="Actualizar flota y posición"
+        aria-label="Actualizar vehículos y ubicación"
         aria-keyshortcuts={shortcutsEnabled ? "r" : undefined}
         title="Actualizar datos (R)"
         onClick={onRefresh}

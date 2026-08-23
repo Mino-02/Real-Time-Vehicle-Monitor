@@ -172,7 +172,7 @@ export function useVehiclePosition(deviceId: number | null) {
 
             error: {
               message:
-                apiError?.message ?? "No fue posible actualizar la posición.",
+                apiError?.message ?? "No se pudo actualizar la ubicación.",
 
               retryable: apiError?.retryable ?? true,
             },
@@ -192,7 +192,7 @@ export function useVehiclePosition(deviceId: number | null) {
             isRefreshing: false,
 
             error: {
-              message: "La aplicación recibió una respuesta inesperada.",
+              message: "No se pudieron procesar los datos de ubicación.",
 
               retryable: true,
             },
@@ -240,8 +240,7 @@ export function useVehiclePosition(deviceId: number | null) {
           isRefreshing: false,
 
           error: {
-            message:
-              "No pudimos comunicarnos con la aplicación. Se conserva la última posición disponible.",
+            message: "Revisa la conexión y reintenta.",
 
             retryable: true,
           },

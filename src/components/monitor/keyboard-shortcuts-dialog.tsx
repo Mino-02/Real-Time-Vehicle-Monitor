@@ -16,7 +16,7 @@ const shortcuts = [
     keys: ["/"],
     icon: Search,
     title: "Buscar vehículos",
-    description: "Mueve el foco directamente al campo de búsqueda.",
+    description: "Enfoca el campo de búsqueda.",
   },
   {
     keys: ["R"],
@@ -27,8 +27,8 @@ const shortcuts = [
   {
     keys: ["?"],
     icon: null,
-    title: "Mostrar esta ayuda",
-    description: "Abre el resumen de atajos disponibles.",
+    title: "Mostrar atajos",
+    description: "Abre los atajos de teclado.",
   },
 ] as const;
 
@@ -126,7 +126,7 @@ export function KeyboardShortcutsDialog({
         <button
           ref={closeButtonRef}
           type="button"
-          aria-label="Cerrar ayuda de atajos"
+          aria-label="Cerrar atajos de teclado"
           title="Cerrar"
           onClick={closeDialog}
           className="grid size-10 shrink-0 place-items-center rounded-control text-muted transition-colors duration-150 ease-out hover:bg-surface-subtle hover:text-foreground"
@@ -146,8 +146,7 @@ export function KeyboardShortcutsDialog({
               id="character-shortcuts-description"
               className="mt-0.5 block text-xs leading-5 text-secondary"
             >
-              Permite utilizar /, R y ? cuando el foco no está dentro de un
-              campo.
+              Permite usar /, R y ? fuera de los campos de texto.
             </span>
           </span>
 

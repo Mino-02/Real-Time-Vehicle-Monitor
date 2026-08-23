@@ -2,7 +2,6 @@ import {
   CircleAlert,
   CircleHelp,
   Clock3,
-  Radio,
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
@@ -34,7 +33,7 @@ type FreshnessConfiguration = {
 
 const FRESHNESS_CONFIGURATION: Record<DataFreshness, FreshnessConfiguration> = {
   current: {
-    icon: Radio,
+    icon: Clock3,
 
     /*
      * Dato normal: tratamiento neutral.
@@ -91,11 +90,18 @@ export function DataFreshnessStatus({
 
   const Icon = configuration.icon;
 
-  const visibleText = content === "label" ? label : relativeTime;
+  const visibleText =
+    content === "label"
+      ? label
+      : freshness === "current"
+        ? relativeTime
+        : freshness === "unavailable"
+          ? label
+          : `${label} · ${relativeTime}`;
 
   const accessibleLabel =
     freshness === "unavailable"
-      ? "Sin información de actualización"
+      ? "Sin fecha de actualización"
       : `${label}. ${relativeTime}. ${absoluteTime}`;
 
   if (appearance === "badge") {

@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     return errorResponse(
       400,
       "INVALID_REQUEST",
-      "La solicitud no tiene un formato válido.",
+      "No se pudo procesar el inicio de sesión.",
     );
   }
 
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     return errorResponse(
       400,
       "INVALID_REQUEST",
-      "Las credenciales tienen una longitud no válida.",
+      "Revisa el usuario y la contraseña.",
     );
   }
 
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     return errorResponse(
       500,
       "CONFIGURATION_ERROR",
-      "El servidor de seguimiento no está configurado correctamente.",
+      "Servicio de seguimiento no disponible.",
     );
   }
 
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
       return errorResponse(
         401,
         "INVALID_CREDENTIALS",
-        "Las credenciales no coinciden. Revísalas y vuelve a intentarlo.",
+        "Usuario o contraseña incorrectos.",
       );
     }
 
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
       return errorResponse(
         429,
         "RATE_LIMITED",
-        "Se realizaron varios intentos seguidos. Espera un momento y vuelve a intentarlo.",
+        "El servicio limitó temporalmente los intentos de acceso. Reintenta en unos segundos.",
       );
     }
 
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
       return errorResponse(
         503,
         "TRACCAR_UNAVAILABLE",
-        "El servidor de seguimiento no está disponible en este momento. Tu información no se perdió.",
+        "Servicio de seguimiento no disponible. Reintenta.",
       );
     }
 
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
       return errorResponse(
         502,
         "SESSION_ERROR",
-        "El servidor respondió, pero no fue posible establecer una sesión segura.",
+        "No se pudo establecer la sesión. Reintenta.",
       );
     }
 
@@ -154,7 +154,7 @@ export async function POST(request: Request) {
       return errorResponse(
         502,
         "SESSION_ERROR",
-        "El servidor devolvió una respuesta inesperada.",
+        "No se pudo procesar la respuesta del servicio. Reintenta.",
       );
     }
 
@@ -164,7 +164,7 @@ export async function POST(request: Request) {
       return errorResponse(
         502,
         "SESSION_ERROR",
-        "No fue posible verificar la identidad del usuario.",
+        "No se pudo validar la cuenta. Reintenta.",
       );
     }
 
@@ -207,14 +207,14 @@ export async function POST(request: Request) {
       return errorResponse(
         504,
         "TRACCAR_TIMEOUT",
-        "El sistema de seguimiento está tardando más de lo esperado. Inténtalo nuevamente.",
+        "El servicio de seguimiento no respondió a tiempo. Reintenta.",
       );
     }
 
     return errorResponse(
       503,
       "TRACCAR_UNAVAILABLE",
-      "No pudimos conectar con el servidor de seguimiento. Revisa tu conexión o vuelve a intentarlo.",
+      "No se pudo conectar con el servicio de seguimiento. Reintenta.",
     );
   } finally {
     clearTimeout(timeout);

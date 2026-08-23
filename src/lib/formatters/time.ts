@@ -4,8 +4,13 @@ const relativeTimeFormatter = new Intl.RelativeTimeFormat("es", {
 });
 
 const absoluteDateTimeFormatter = new Intl.DateTimeFormat("es-CO", {
-  dateStyle: "medium",
-  timeStyle: "medium",
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
 });
 
 function parseTimestamp(value: string | null): Date | null {
@@ -29,7 +34,7 @@ export function formatRelativeTimestamp(
   const date = parseTimestamp(value);
 
   if (!date) {
-    return "Sin actualización";
+    return "Sin datos";
   }
 
   const differenceMs = date.getTime() - now;
@@ -78,7 +83,7 @@ export function formatAbsoluteTimestamp(value: string | null): string {
   const date = parseTimestamp(value);
 
   if (!date) {
-    return "Fecha no disponible";
+    return "No disponible";
   }
 
   return absoluteDateTimeFormatter.format(date);

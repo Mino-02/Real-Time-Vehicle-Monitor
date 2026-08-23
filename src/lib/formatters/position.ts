@@ -41,7 +41,7 @@ export function formatCoordinate(
 
 export function formatMeters(value: number | null): string {
   if (value === null) {
-    return "No reportado";
+    return "Sin datos";
   }
 
   return `${new Intl.NumberFormat("es-CO", {
@@ -51,7 +51,7 @@ export function formatMeters(value: number | null): string {
 
 export function formatBattery(value: number | null): string {
   if (value === null) {
-    return "No reportada";
+    return "Sin datos";
   }
 
   return `${Math.round(value)} %`;

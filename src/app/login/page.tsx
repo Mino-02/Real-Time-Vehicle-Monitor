@@ -18,20 +18,18 @@ type ProductPrinciple = {
 const productPrinciples: ProductPrinciple[] = [
   {
     icon: ListFilter,
-    term: "Prioridad",
-    description:
-      "Las excepciones operativas aparecen antes que el volumen total.",
+    term: "Excepciones",
+    description: "Los estados que requieren atención tienen mayor prominencia.",
   },
   {
     icon: Clock3,
-    term: "Recencia",
-    description: "Cada estado se interpreta junto con la antigüedad del dato.",
+    term: "Vigencia de datos",
+    description: "Cada vehículo muestra cuándo se recibió el último dato.",
   },
   {
     icon: Keyboard,
-    term: "Acceso",
-    description:
-      "Las tareas esenciales pueden completarse utilizando el teclado.",
+    term: "Teclado",
+    description: "Las tareas principales pueden completarse sin usar el mouse.",
   },
 ];
 
@@ -72,7 +70,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           className="hidden border-r border-divider bg-app lg:flex lg:items-center"
         >
           <div className="w-full max-w-3xl px-10 py-12 xl:px-16">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            <p className="text-xs font-semibold tracking-[0.08em] text-muted">
               Monitor operacional
             </p>
 
@@ -80,13 +78,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               id="product-context-heading"
               className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.035em] text-foreground"
             >
-              Supervisión de flota con énfasis en las situaciones que requieren
-              intervención.
+              Supervisión de flota en tiempo real
             </p>
 
             <p className="mt-4 max-w-xl text-base leading-7 text-secondary">
-              Una interfaz estable para consultar ubicación, conectividad y
-              estado de los vehículos durante turnos prolongados.
+              Consulta ubicación, conectividad y estado de los vehículos durante
+              la operación.
             </p>
 
             <dl className="mt-10 divide-y divide-divider border-y border-divider">
@@ -112,11 +109,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 </div>
               ))}
             </dl>
-
-            <p className="mt-6 max-w-xl text-sm leading-6 text-muted">
-              La operación normal permanece visualmente tranquila. Las
-              excepciones reciben mayor prominencia según su prioridad.
-            </p>
           </div>
         </section>
 
@@ -125,7 +117,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center bg-surface px-4 py-8 sm:px-8 sm:py-10 lg:min-h-0"
         >
           <div className="w-full max-w-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            <p className="text-xs font-semibold tracking-[0.08em] text-muted">
               Acceso de operador
             </p>
 
@@ -137,7 +129,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </h1>
 
             <p className="mt-2 text-sm leading-6 text-secondary">
-              Utiliza una cuenta habilitada en el servidor de seguimiento.
+              Usa una cuenta habilitada para el servicio de seguimiento.
             </p>
 
             {sessionExpired && (
@@ -153,11 +145,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 />
 
                 <div>
-                  <p className="text-sm font-semibold">La sesión finalizó</p>
+                  <p className="text-sm font-semibold">Sesión vencida</p>
 
                   <p className="mt-0.5 text-xs leading-5">
-                    Por seguridad, inicia sesión nuevamente para continuar con
-                    el monitor.
+                    Inicia sesión nuevamente para continuar.
                   </p>
                 </div>
               </div>
@@ -169,8 +160,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
             <div className="mt-6 border-t border-divider pt-4">
               <p className="text-xs leading-5 text-muted">
-                Acceso exclusivo para personal autorizado. La disponibilidad del
-                entorno de demostración se verifica al iniciar la sesión.
+                Acceso para personal autorizado.
               </p>
             </div>
           </div>

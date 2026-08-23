@@ -21,7 +21,7 @@ function MapLoadingState() {
       aria-busy="true"
       className="flex min-h-112 flex-1 items-center justify-center bg-surface-subtle"
     >
-      <span className="sr-only">Cargando posición y preparando el mapa</span>
+      <span className="sr-only">Cargando ubicación y mapa</span>
 
       <div
         aria-hidden="true"
@@ -60,13 +60,11 @@ export function VehicleMapPanel({
           </h2>
 
           <p className="mt-0.5 truncate text-xs text-muted">
-            {device ? device.name : "Ningún vehículo seleccionado"}
+            {device ? device.name : "Sin vehículo seleccionado"}
           </p>
         </div>
 
-        <div
-          className="flex shrink-0 items-center gap-1.5 text-xs text-muted"
-        >
+        <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
           {positionState.isRefreshing && (
             <LoaderCircle
               aria-hidden="true"
@@ -114,12 +112,12 @@ export function VehicleMapPanel({
             />
 
             <h3 className="mt-3 text-sm font-semibold text-foreground">
-              No pudimos cargar la posición
+              No se pudo cargar la ubicación
             </h3>
 
             <p className="mt-2 text-sm leading-6 text-secondary">
               {positionState.error?.message ??
-                "La ubicación no está disponible."}
+                "No se pudo obtener la ubicación."}
             </p>
 
             {positionState.error?.retryable && (
@@ -147,12 +145,11 @@ export function VehicleMapPanel({
             />
 
             <h3 className="mt-3 text-sm font-semibold text-foreground">
-              Sin posición reportada
+              Sin datos de ubicación
             </h3>
 
             <p className="mt-2 text-sm leading-6 text-secondary">
-              El vehículo existe en Traccar, pero todavía no ha enviado
-              coordenadas.
+              Este vehículo aún no ha reportado una posición GPS.
             </p>
 
             <button
@@ -161,7 +158,7 @@ export function VehicleMapPanel({
               className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-control border border-control bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-control-hover hover:bg-surface-subtle"
             >
               <RotateCw aria-hidden="true" size={16} strokeWidth={1.8} />
-              Consultar de nuevo
+              Reintentar
             </button>
           </div>
         </div>
@@ -176,11 +173,14 @@ export function VehicleMapPanel({
             >
               <div className="min-w-0">
                 <p className="text-xs font-semibold">
-                  Actualización interrumpida
+                  No se pudo actualizar la ubicación
                 </p>
 
                 <p className="mt-0.5 text-xs leading-5">
                   {positionState.error.message}
+                </p>
+                <p className="mt-0.5 text-xs leading-5">
+                  Mostrando la última posición recibida.
                 </p>
               </div>
 

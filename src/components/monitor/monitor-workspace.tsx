@@ -41,13 +41,14 @@ const updateTimeFormatter = new Intl.DateTimeFormat("es-CO", {
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
+  hourCycle: "h23",
 });
 
 function formatUpdateTime(isoDate: string): string {
   const date = new Date(isoDate);
 
   if (Number.isNaN(date.getTime())) {
-    return "Actualización reciente";
+    return "No disponible";
   }
 
   return updateTimeFormatter.format(date);
@@ -355,7 +356,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
           <div className="col-span-2 flex items-center justify-between border-t border-divider pt-2 md:col-auto md:border-t-0 md:pt-0">
             <span className="text-xs font-medium text-muted md:hidden">
-              Apariencia
+              Preferencias
             </span>
 
             <ThemeSwitcher />
@@ -378,15 +379,11 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
               >
                 Estado de la flota
               </h1>
-
-              <p className="mt-0.5 text-xs text-muted">
-                Selección y monitoreo de vehículos disponibles.
-              </p>
             </div>
 
             {devicesState.status === "success" && (
               <p className="data-numeric text-xs text-muted">
-                Actualizado a las{" "}
+                Última actualización ·{" "}
                 {formatUpdateTime(devicesState.data.meta.fetchedAt)}
               </p>
             )}
@@ -408,7 +405,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                 />
 
                 <h2 className="mt-3 text-base font-semibold text-foreground">
-                  No pudimos cargar la flota
+                  No se pudieron cargar los vehículos
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-secondary">
@@ -448,12 +445,12 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
                     <div className="min-w-0">
                       <p className="text-xs font-semibold">
-                        Actualización de flota interrumpida
+                        No se pudieron actualizar los vehículos
                       </p>
-
                       <p className="mt-0.5 text-xs leading-5">
                         {devicesState.refreshError.message}
                       </p>
+                      Mostrando los últimos datos recibidos.
                     </div>
                   </div>
 
@@ -489,8 +486,8 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                     </h2>
 
                     <p className="mt-1 text-sm leading-6 text-secondary">
-                      La cuenta inició sesión correctamente, pero no tiene
-                      vehículos disponibles.
+                      Esta cuenta no tiene vehículos disponibles para
+                      monitorear.
                     </p>
                   </div>
                 </div>

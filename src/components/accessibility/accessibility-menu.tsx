@@ -59,7 +59,11 @@ export function AccessibilityMenu() {
         type="button"
         aria-expanded={open}
         aria-controls="accessibility-preferences"
-        aria-label="Opciones de accesibilidad"
+        aria-label={
+          open
+            ? "Cerrar opciones de accesibilidad"
+            : "Abrir opciones de accesibilidad"
+        }
         title="Opciones de accesibilidad"
         onClick={() => setOpen((current) => !current)}
         className="inline-flex size-10 items-center justify-center rounded-control border border-control bg-surface text-secondary transition-colors hover:border-control-hover hover:bg-surface-subtle hover:text-foreground"
@@ -92,14 +96,14 @@ export function AccessibilityMenu() {
 
             <PreferenceCheckbox
               label="Reducir animaciones"
-              description="Desactiva el movimiento del marcador y las animaciones decorativas."
+              description="Reduce transiciones y evita el movimiento animado del marcador."
               checked={preferences.reduceMotion}
               onChange={(checked) => updatePreference("reduceMotion", checked)}
             />
 
             <PreferenceCheckbox
               label="Contraste reforzado"
-              description="Aumenta la separación entre texto, controles, bordes y superficies."
+              description="Aumenta el contraste de texto, controles y bordes."
               checked={preferences.highContrast}
               onChange={(checked) => updatePreference("highContrast", checked)}
             />
@@ -112,7 +116,7 @@ export function AccessibilityMenu() {
               className="inline-flex min-h-9 items-center gap-2 rounded-control px-2 text-xs font-semibold text-secondary hover:bg-surface-subtle hover:text-foreground"
             >
               <RotateCcw aria-hidden="true" size={14} />
-              Restablecer
+              Restablecer ajustes
             </button>
           </div>
         </div>

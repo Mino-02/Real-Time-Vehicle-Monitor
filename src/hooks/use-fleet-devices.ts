@@ -198,7 +198,7 @@ export function useFleetDevices() {
           const apiError = isApiErrorResponse(payload) ? payload.error : null;
 
           applyRequestError(
-            apiError?.message ?? "No fue posible actualizar la flota.",
+            apiError?.message ?? "No se pudieron actualizar los vehículos.",
 
             apiError?.retryable ?? true,
           );
@@ -208,7 +208,7 @@ export function useFleetDevices() {
 
         if (!isDevicesResponse(payload)) {
           applyRequestError(
-            "La aplicación recibió una respuesta inesperada al actualizar la flota.",
+            "No se pudieron procesar los datos de los vehículos.",
             true,
           );
 
@@ -233,10 +233,7 @@ export function useFleetDevices() {
           return;
         }
 
-        applyRequestError(
-          "No pudimos actualizar la flota. Se conservan los últimos datos disponibles.",
-          true,
-        );
+        applyRequestError("Revisa la conexión y reintenta.", true);
       } finally {
         if (disposed || currentRequest !== requestSequence) {
           return;

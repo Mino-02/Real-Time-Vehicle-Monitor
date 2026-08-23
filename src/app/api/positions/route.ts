@@ -111,7 +111,7 @@ export async function GET(request: Request) {
       const response = errorResponse(
         401,
         "SESSION_EXPIRED",
-        "Tu sesión ya no es válida. Inicia sesión nuevamente.",
+        "La sesión venció. Inicia sesión nuevamente.",
         false,
       );
 
@@ -134,7 +134,7 @@ export async function GET(request: Request) {
         return errorResponse(
           504,
           "TRACCAR_TIMEOUT",
-          "El servidor está tardando más de lo esperado en responder.",
+          "El servicio de seguimiento no respondió a tiempo.",
           true,
         );
       }
@@ -142,7 +142,7 @@ export async function GET(request: Request) {
       return errorResponse(
         503,
         "TRACCAR_UNAVAILABLE",
-        "No pudimos conectar con el servidor de seguimiento.",
+        "No se pudo conectar con el servicio de seguimiento.",
         true,
       );
     }
@@ -150,7 +150,7 @@ export async function GET(request: Request) {
     return errorResponse(
       503,
       "TRACCAR_UNAVAILABLE",
-      "No fue posible consultar la posición del vehículo.",
+      "No se pudo actualizar la ubicación.",
       true,
     );
   }
@@ -159,7 +159,7 @@ export async function GET(request: Request) {
     const response = errorResponse(
       401,
       "SESSION_EXPIRED",
-      "Tu sesión venció. Inicia sesión nuevamente.",
+      "La sesión venció. Inicia sesión nuevamente.",
       false,
     );
 
@@ -190,7 +190,7 @@ export async function GET(request: Request) {
     return errorResponse(
       503,
       "TRACCAR_UNAVAILABLE",
-      "El servidor no pudo entregar la posición actual.",
+      "No se pudo actualizar la ubicación.",
       true,
     );
   }
@@ -205,7 +205,7 @@ export async function GET(request: Request) {
     return errorResponse(
       502,
       "INVALID_RESPONSE",
-      "El servidor devolvió la posición en un formato inesperado.",
+      "No se pudieron procesar los datos de ubicación.",
       true,
     );
   }
