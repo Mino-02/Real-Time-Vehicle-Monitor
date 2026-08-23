@@ -300,6 +300,12 @@ textarea::placeholder {
   opacity: 1;
 }
 
+#vehicle-search::-webkit-search-cancel-button,
+#vehicle-search::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 ::selection {
   background: var(--accent-soft);
   color: var(--text-1);

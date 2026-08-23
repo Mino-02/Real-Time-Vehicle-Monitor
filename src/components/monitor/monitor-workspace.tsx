@@ -96,17 +96,22 @@ function FleetLoadingState() {
 
       <div
         aria-hidden="true"
-        className="grid min-h-0 flex-1 border-t border-divider lg:grid-cols-[24rem_minmax(0,1fr)]"
+        className="min-h-0 flex-1 border-t border-divider xl:grid xl:grid-cols-[22rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[24rem_minmax(0,1fr)_22rem]"
       >
-        <div className="border-b border-divider p-3 lg:border-b-0 lg:border-r">
+        {/* Lista de vehículos */}
+        <div className="h-[min(70dvh,44rem)] min-h-128 border-divider p-3 xl:h-auto xl:min-h-0 xl:border-r">
           <div className="animate-pulse space-y-3 motion-reduce:animate-none">
-            <div className="h-4 w-24 rounded-control bg-surface-strong" />
+            <div>
+              <div className="h-4 w-24 rounded-control bg-surface-strong" />
+              <div className="mt-2 h-3 w-44 rounded-control bg-surface-strong" />
+            </div>
 
             <div className="h-10 w-full rounded-control bg-surface-strong" />
 
-            <div className="flex gap-2">
-              <div className="h-9 w-20 rounded-control bg-surface-strong" />
-              <div className="h-9 w-24 rounded-control bg-surface-strong" />
+            <div className="flex gap-2 overflow-hidden">
+              <div className="h-9 w-20 shrink-0 rounded-control bg-surface-strong" />
+              <div className="h-9 w-24 shrink-0 rounded-control bg-surface-strong" />
+              <div className="h-9 w-24 shrink-0 rounded-control bg-surface-strong" />
             </div>
 
             {Array.from({
@@ -114,25 +119,60 @@ function FleetLoadingState() {
             }).map((_, index) => (
               <div key={index} className="h-14 border-t border-divider py-2">
                 <div className="h-4 w-36 rounded-control bg-surface-strong" />
+
                 <div className="mt-2 h-3 w-24 rounded-control bg-surface-strong" />
               </div>
             ))}
           </div>
         </div>
 
-        <div className="animate-pulse p-4 motion-reduce:animate-none">
-          <div className="h-5 w-48 rounded-control bg-surface-strong" />
+        {/* Mapa */}
+        <div className="hidden min-h-0 min-w-0 flex-col border-divider bg-surface xl:flex xl:border-r">
+          {/* Header real del mapa ≈ 48 px */}
+          <div className="flex min-h-12 shrink-0 items-center border-b border-divider px-3 py-2">
+            <div className="animate-pulse space-y-1.5 motion-reduce:animate-none">
+              <div className="h-4 w-20 rounded-control bg-surface-strong" />
+              <div className="h-3 w-32 rounded-control bg-surface-strong" />
+            </div>
+          </div>
 
-          <div className="mt-5 grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
-            {Array.from({
-              length: 6,
-            }).map((_, index) => (
-              <div key={index} className="h-20 bg-surface p-3">
-                <div className="h-3 w-24 rounded-control bg-surface-strong" />
+          {/* Superficie que ocupará Leaflet */}
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-surface-subtle">
+            <div className="absolute left-3 top-3 animate-pulse overflow-hidden rounded-control border border-divider bg-surface motion-reduce:animate-none">
+              <div className="size-9 border-b border-divider bg-surface-strong" />
+              <div className="size-9 bg-surface-strong" />
+            </div>
 
-                <div className="mt-3 h-4 w-32 rounded-control bg-surface-strong" />
-              </div>
-            ))}
+            <div className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full border-4 border-surface bg-surface-strong motion-reduce:animate-none" />
+
+            <div className="absolute bottom-3 right-3 h-5 w-40 animate-pulse rounded-control bg-surface-strong motion-reduce:animate-none" />
+          </div>
+        </div>
+
+        {/* Detalle del vehículo */}
+        <div className="hidden min-h-0 overflow-hidden bg-surface xl:block">
+          <div className="animate-pulse motion-reduce:animate-none">
+            <div className="border-b border-divider p-4">
+              <div className="h-3 w-28 rounded-control bg-surface-strong" />
+              <div className="mt-2 h-5 w-36 rounded-control bg-surface-strong" />
+              <div className="mt-2 h-3 w-24 rounded-control bg-surface-strong" />
+            </div>
+
+            <div className="border-b border-divider p-4">
+              <div className="h-3 w-24 rounded-control bg-surface-strong" />
+              <div className="mt-3 h-8 w-28 rounded-control bg-surface-strong" />
+            </div>
+
+            <div className="grid gap-px bg-divider">
+              {Array.from({
+                length: 6,
+              }).map((_, index) => (
+                <div key={index} className="h-16 bg-surface p-3">
+                  <div className="h-3 w-24 rounded-control bg-surface-strong" />
+                  <div className="mt-2 h-4 w-28 rounded-control bg-surface-strong" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
