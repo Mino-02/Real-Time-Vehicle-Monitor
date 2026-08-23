@@ -34,7 +34,20 @@ const productPrinciples: ProductPrinciple[] = [
   },
 ];
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{
+    reason?: string | string[];
+  }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const resolvedSearchParams = await searchParams;
+
+  const rawReason = resolvedSearchParams.reason;
+
+  const reason = Array.isArray(rawReason) ? rawReason[0] : rawReason;
+
+  const sessionExpired = reason === "session-expired";
   return (
     <div className="min-h-dvh bg-app text-foreground">
       <a
@@ -125,7 +138,30 @@ export default function LoginPage() {
               Utiliza una cuenta habilitada en el servidor de seguimiento.
             </p>
 
-            <div className="mt-6">
+            {sessionExpired && (
+              <div
+                role="status"
+                className="mt-4 flex items-start gap-2.5 rounded-control border border-info-border bg-info-surface p-3 text-info"
+              >
+                <Clock3
+                  aria-hidden="true"
+                  size={17}
+                  strokeWidth={1.8}
+                  className="mt-0.5 shrink-0"
+                />
+
+                <div>
+                  <p className="text-sm font-semibold">La sesión finalizó</p>
+
+                  <p className="mt-0.5 text-xs leading-5">
+                    Por seguridad, inicia sesión nuevamente para continuar con
+                    el monitor.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className={sessionExpired ? "mt-4" : "mt-6"}>
               <LoginForm />
             </div>
 
