@@ -124,10 +124,22 @@ export function VehicleMapPanel({
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-control border border-control bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-control-hover hover:bg-surface-subtle"
+                disabled={positionState.isRefreshing}
+                aria-busy={positionState.isRefreshing}
+                className="focus-inset inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface disabled:cursor-wait disabled:opacity-70"
               >
-                <RotateCw aria-hidden="true" size={16} strokeWidth={1.8} />
-                Reintentar
+                {positionState.isRefreshing ? (
+                  <LoaderCircle
+                    aria-hidden="true"
+                    size={14}
+                    strokeWidth={1.8}
+                    className="animate-spin motion-reduce:animate-none"
+                  />
+                ) : (
+                  <RotateCw aria-hidden="true" size={14} strokeWidth={1.8} />
+                )}
+
+                {positionState.isRefreshing ? "Reintentando…" : "Reintentar"}
               </button>
             )}
           </div>
@@ -155,10 +167,22 @@ export function VehicleMapPanel({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-control border border-control bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-control-hover hover:bg-surface-subtle"
+              disabled={positionState.isRefreshing}
+              aria-busy={positionState.isRefreshing}
+              className="focus-inset inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface disabled:cursor-wait disabled:opacity-70"
             >
-              <RotateCw aria-hidden="true" size={16} strokeWidth={1.8} />
-              Reintentar
+              {positionState.isRefreshing ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  size={14}
+                  strokeWidth={1.8}
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <RotateCw aria-hidden="true" size={14} strokeWidth={1.8} />
+              )}
+
+              {positionState.isRefreshing ? "Reintentando…" : "Reintentar"}
             </button>
           </div>
         </div>
@@ -188,10 +212,22 @@ export function VehicleMapPanel({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="focus-inset inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface"
+                  disabled={positionState.isRefreshing}
+                  aria-busy={positionState.isRefreshing}
+                  className="focus-inset inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface disabled:cursor-wait disabled:opacity-70"
                 >
-                  <RotateCw aria-hidden="true" size={14} strokeWidth={1.8} />
-                  Reintentar
+                  {positionState.isRefreshing ? (
+                    <LoaderCircle
+                      aria-hidden="true"
+                      size={14}
+                      strokeWidth={1.8}
+                      className="animate-spin motion-reduce:animate-none"
+                    />
+                  ) : (
+                    <RotateCw aria-hidden="true" size={14} strokeWidth={1.8} />
+                  )}
+
+                  {positionState.isRefreshing ? "Reintentando…" : "Reintentar"}
                 </button>
               )}
             </div>

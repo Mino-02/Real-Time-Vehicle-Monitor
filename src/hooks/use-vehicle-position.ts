@@ -101,11 +101,14 @@ export function useVehiclePosition(deviceId: number | null) {
       }
 
       scheduledRequest = window.setTimeout(() => {
-        void requestPosition(false);
+        void requestPosition(false, false);
       }, POSITION_POLL_INTERVAL_MS);
     }
 
-    async function requestPosition(isInitialRequest: boolean) {
+    async function requestPosition(
+      isInitialRequest: boolean,
+      showRefreshIndicator: boolean,
+    ) {
       clearScheduledRequest();
 
       activeController?.abort();
@@ -126,11 +129,10 @@ export function useVehiclePosition(deviceId: number | null) {
           isRefreshing: false,
           error: null,
         });
-      } else {
+      } else if (showRefreshIndicator) {
         setState((currentState) => ({
           ...currentState,
           isRefreshing: true,
-          error: null,
         }));
       }
 
@@ -269,16 +271,16 @@ export function useVehiclePosition(deviceId: number | null) {
         return;
       }
 
-      void requestPosition(false);
+      void requestPosition(false, false);
     }
 
     manualRefreshRef.current = () => {
-      void requestPosition(false);
+      void requestPosition(false, true);
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    void requestPosition(true);
+    void requestPosition(true, false);
 
     return () => {
       disposed = true;

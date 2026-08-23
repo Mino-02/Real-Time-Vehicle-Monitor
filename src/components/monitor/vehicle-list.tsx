@@ -28,7 +28,7 @@ import { VehicleStatus } from "@/components/monitor/vehicle-status";
 
 import { DataFreshnessStatus } from "@/components/monitor/data-freshness-status";
 
-import type { DeviceSummary } from "@/lib/traccar/types";
+import type { DeviceSummary, VehiclePosition } from "@/lib/traccar/types";
 
 import {
   getVehicleFilterCounts,
@@ -42,6 +42,8 @@ import {
 type VehicleListProps = {
   devices: DeviceSummary[];
   selectedDeviceId: number | null;
+  selectedPosition: VehiclePosition | null;
+  now: number;
   onSelectDevice: (deviceId: number) => void;
   filterStorageKey: string;
   searchFocusRequest: number;
@@ -85,6 +87,8 @@ const FILTER_OPTIONS: FilterOption[] = [
 export function VehicleList({
   devices,
   selectedDeviceId,
+  selectedPosition,
+  now,
   onSelectDevice,
   filterStorageKey,
   searchFocusRequest,
@@ -102,8 +106,6 @@ export function VehicleList({
   const [focusedDeviceId, setFocusedDeviceId] = useState<number | null>(
     selectedDeviceId,
   );
-
-  const [now, setNow] = useState(() => Date.now());
 
   const isFiltering = query !== deferredQuery;
 
@@ -134,16 +136,6 @@ export function VehicleList({
       // aunque no pueda persistirse.
     }
   }, [filterStorageKey]);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setNow(Date.now());
-    }, 30_000);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, []);
 
   const filterCounts = useMemo(
     () => getVehicleFilterCounts(devices),
@@ -484,7 +476,10 @@ export function VehicleList({
           >
             {filteredDevices.map((device) => {
               const isSelected = device.id === selectedDeviceId;
-
+              const freshnessTimestamp =
+                isSelected && selectedPosition?.deviceId === device.id
+                  ? selectedPosition.fixTime
+                  : device.lastUpdate;
               const isTabStop = device.id === activeTabStopId;
 
               return (
@@ -537,7 +532,7 @@ export function VehicleList({
                       <VehicleStatus device={device} />
 
                       <DataFreshnessStatus
-                        timestamp={device.lastUpdate}
+                        timestamp={freshnessTimestamp}
                         now={now}
                         content="age"
                       />

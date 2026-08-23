@@ -29,6 +29,7 @@ type SelectedVehiclePanelProps = {
   device: DeviceSummary | null;
   positionState: VehiclePositionState;
   onRetry: () => void;
+  now: number;
 };
 
 type DetailItemProps = {
@@ -87,9 +88,8 @@ export function SelectedVehiclePanel({
   device,
   positionState,
   onRetry,
+  now,
 }: SelectedVehiclePanelProps) {
-  const [now, setNow] = useState(() => Date.now());
-
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
   const previousPositionRef = useRef<{
@@ -98,16 +98,6 @@ export function SelectedVehiclePanel({
   } | null>(null);
 
   const position = positionState.position;
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setNow(Date.now());
-    }, 30_000);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, []);
 
   /*
    * Evita anunciar cada actualización de ocho

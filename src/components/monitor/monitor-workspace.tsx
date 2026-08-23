@@ -189,6 +189,18 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
   const [selectedDeviceId, setSelectedDeviceId] = useState<number | null>(null);
 
+  const [freshnessNow, setFreshnessNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setFreshnessNow(Date.now());
+    }, 30_000);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, []);
+
   const selectionStorageKey = `simon-selected-device:${user.id}`;
 
   const filterStorageKey = `simon-vehicle-filter:${user.id}`;
@@ -551,6 +563,8 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                       <VehicleList
                         devices={devices}
                         selectedDeviceId={selectedDeviceId}
+                        selectedPosition={positionState.position}
+                        now={freshnessNow}
                         onSelectDevice={persistDeviceSelection}
                         filterStorageKey={filterStorageKey}
                         searchFocusRequest={searchFocusRequest}
@@ -584,6 +598,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                         device={selectedDevice}
                         positionState={positionState}
                         onRetry={refreshPosition}
+                        now={freshnessNow}
                       />
                     </div>
                   </div>
