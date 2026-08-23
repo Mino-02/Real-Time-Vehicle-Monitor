@@ -54,6 +54,9 @@ export const metadata: Metadata = {
     template: "%s · SIMON Control",
   },
   description: "Monitor operacional de vehículos en tiempo real.",
+  icons: {
+    icon: "/brand/simon-favicon.svg",
+  },
 };
 
 export default function RootLayout({
