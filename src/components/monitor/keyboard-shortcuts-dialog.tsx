@@ -6,7 +6,9 @@ import { useEffect, useRef } from "react";
 
 type KeyboardShortcutsDialogProps = {
   open: boolean;
+  shortcutsEnabled: boolean;
   onOpenChange: (open: boolean) => void;
+  onShortcutsEnabledChange: (enabled: boolean) => void;
 };
 
 const shortcuts = [
@@ -32,7 +34,9 @@ const shortcuts = [
 
 export function KeyboardShortcutsDialog({
   open,
+  shortcutsEnabled,
   onOpenChange,
+  onShortcutsEnabledChange,
 }: KeyboardShortcutsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -132,6 +136,29 @@ export function KeyboardShortcutsDialog({
       </header>
 
       <div className="p-4">
+        <label className="mb-4 flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-panel border border-divider bg-surface-subtle p-3">
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-foreground">
+              Atajos de una tecla
+            </span>
+
+            <span
+              id="character-shortcuts-description"
+              className="mt-0.5 block text-xs leading-5 text-secondary"
+            >
+              Permite utilizar /, R y ? cuando el foco no está dentro de un
+              campo.
+            </span>
+          </span>
+
+          <input
+            type="checkbox"
+            checked={shortcutsEnabled}
+            aria-describedby="character-shortcuts-description"
+            onChange={(event) => onShortcutsEnabledChange(event.target.checked)}
+            className="size-5 shrink-0 accent-accent-content"
+          />
+        </label>
         <dl className="divide-y divide-divider border-y border-divider">
           {shortcuts.map(({ keys, icon: Icon, title, description }) => (
             <div

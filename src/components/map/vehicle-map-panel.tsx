@@ -65,8 +65,6 @@ export function VehicleMapPanel({
         </div>
 
         <div
-          role="status"
-          aria-live="polite"
           className="flex shrink-0 items-center gap-1.5 text-xs text-muted"
         >
           {positionState.isRefreshing && (
@@ -190,7 +188,7 @@ export function VehicleMapPanel({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface"
+                  className="focus-inset inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface"
                 >
                   <RotateCw aria-hidden="true" size={14} strokeWidth={1.8} />
                   Reintentar

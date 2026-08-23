@@ -45,6 +45,7 @@ type VehicleListProps = {
   onSelectDevice: (deviceId: number) => void;
   filterStorageKey: string;
   searchFocusRequest: number;
+  shortcutsEnabled: boolean;
 };
 
 type FilterOption = {
@@ -87,6 +88,7 @@ export function VehicleList({
   onSelectDevice,
   filterStorageKey,
   searchFocusRequest,
+  shortcutsEnabled,
 }: VehicleListProps) {
   const rowReferences = useRef(new Map<number, HTMLButtonElement>());
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -361,14 +363,14 @@ export function VehicleList({
             autoComplete="off"
             spellCheck={false}
             ref={searchInputRef}
-            aria-keyshortcuts="/"
+            aria-keyshortcuts={shortcutsEnabled ? "/" : undefined}
             aria-controls="vehicle-results"
             placeholder="Nombre, ID, modelo…"
             onChange={(event) => setQuery(event.target.value)}
             className="h-10 w-full rounded-control border border-control bg-surface pl-9 pr-10 text-sm text-foreground transition-colors duration-150 ease-out hover:border-control-hover"
           />
 
-          {!query && (
+          {!query && shortcutsEnabled && (
             <kbd
               aria-hidden="true"
               className="pointer-events-none absolute right-2 top-1/2 inline-flex min-h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-sm border border-divider bg-surface-subtle px-1 font-mono text-[11px] font-semibold text-muted"
@@ -472,7 +474,7 @@ export function VehicleList({
           <button
             type="button"
             onClick={clearFilters}
-            className="shrink-0 text-xs font-semibold text-accent-content underline-offset-4 hover:underline"
+            className="inline-flex min-h-8 shrink-0 items-center rounded-control px-2 text-xs font-semibold text-accent-content underline-offset-4 hover:bg-surface hover:underline"
           >
             Mostrar
           </button>
@@ -486,7 +488,7 @@ export function VehicleList({
       </p>
 
       {filteredDevices.length > 0 ? (
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto scroll-py-2">
           <ul
             id="vehicle-results"
             aria-labelledby="vehicle-list-heading"
@@ -515,7 +517,7 @@ export function VehicleList({
                     onKeyDown={(event) =>
                       handleVehicleKeyDown(event, device.id)
                     }
-                    className={`relative grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center border-l-2 px-3 py-2 text-left transition-colors duration-150 ease-out focus-visible:z-10 ${
+                    className={`focus-inset relative grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center border-l-2 px-3 py-2 text-left transition-colors duration-150 ease-out focus-visible:z-10 ${
                       isSelected
                         ? "border-l-accent-content bg-accent-soft"
                         : "border-l-transparent bg-surface hover:bg-surface-subtle"

@@ -74,13 +74,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               Monitor operacional
             </p>
 
-            <h2
+            <p
               id="product-context-heading"
               className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.035em] text-foreground"
             >
               Supervisión de flota con énfasis en las situaciones que requieren
               intervención.
-            </h2>
+            </p>
 
             <p className="mt-4 max-w-xl text-base leading-7 text-secondary">
               Una interfaz estable para consultar ubicación, conectividad y

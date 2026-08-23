@@ -280,40 +280,38 @@ export function SelectedVehiclePanel({
       {position && (
         <>
           <div className="border-b border-divider p-4">
-            <dl>
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <dt className="text-xs font-medium text-muted">
-                    Velocidad actual
-                  </dt>
+            <div className="flex items-end justify-between gap-3">
+              <dl>
+                <dt className="text-xs font-medium text-muted">
+                  Velocidad actual
+                </dt>
 
-                  <dd className="mt-1 flex items-baseline gap-1.5 text-foreground">
-                    <span
-                      key={`speed-${position.id}`}
-                      className="data-numeric live-data-value text-3xl font-semibold tracking-[-0.04em]"
-                    >
-                      {formatSpeed(position.speedKph)}
-                    </span>
-
-                    <span className="text-sm font-medium text-secondary">
-                      km/h
-                    </span>
-                  </dd>
-                </div>
-
-                {positionState.isRefreshing && (
-                  <span className="flex items-center gap-1.5 text-xs text-muted">
-                    <LoaderCircle
-                      aria-hidden="true"
-                      size={14}
-                      strokeWidth={1.8}
-                      className="animate-spin motion-reduce:animate-none"
-                    />
-                    Actualizando
+                <dd className="mt-1 flex items-baseline gap-1.5 text-foreground">
+                  <span
+                    key={`speed-${position.id}`}
+                    className="data-numeric live-data-value text-3xl font-semibold tracking-[-0.04em]"
+                  >
+                    {formatSpeed(position.speedKph)}
                   </span>
-                )}
-              </div>
-            </dl>
+
+                  <span className="text-sm font-medium text-secondary">
+                    km/h
+                  </span>
+                </dd>
+              </dl>
+
+              {positionState.isRefreshing && (
+                <span className="flex items-center gap-1.5 text-xs text-muted">
+                  <LoaderCircle
+                    aria-hidden="true"
+                    size={14}
+                    strokeWidth={1.8}
+                    className="animate-spin motion-reduce:animate-none"
+                  />
+                  Actualizando
+                </span>
+              )}
+            </div>
           </div>
 
           {!position.valid && (
@@ -424,7 +422,7 @@ export function SelectedVehiclePanel({
                   Dirección aproximada
                 </p>
 
-                <p className="mt-1 break-words text-sm leading-6 text-foreground">
+                <p className="mt-1 wrap-break-word text-sm leading-6 text-foreground">
                   {position.address}
                 </p>
               </div>

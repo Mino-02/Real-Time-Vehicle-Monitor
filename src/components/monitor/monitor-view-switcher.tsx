@@ -61,7 +61,7 @@ export function MonitorViewSwitcher({
             aria-pressed={isActive}
             aria-controls={controls}
             onClick={() => onViewChange(value)}
-            className={`inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-sm border px-2 text-xs font-medium transition-colors duration-150 ease-out ${
+            className={`focus-inset inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-sm border px-2 text-xs font-medium transition-colors duration-150 ease-out ${
               isActive
                 ? "border-accent-content bg-accent-soft text-accent-content"
                 : "border-transparent text-secondary hover:bg-surface hover:text-foreground"

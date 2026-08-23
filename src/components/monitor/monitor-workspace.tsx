@@ -26,6 +26,7 @@ import {
 } from "@/components/monitor/monitor-view-switcher";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useCharacterShortcutsPreference } from "@/hooks/use-character-shortcuts-preference";
 
 import type { DeviceSummary, SessionUser } from "@/lib/traccar/types";
 
@@ -155,6 +156,12 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
       ? devicesState.data.devices
       : EMPTY_DEVICES;
 
+  const {
+    ready: shortcutsPreferenceReady,
+    enabled: characterShortcutsEnabled,
+    setEnabled: setCharacterShortcutsEnabled,
+  } = useCharacterShortcutsPreference();
+
   const selectedDevice = useMemo(
     () => devices.find((device) => device.id === selectedDeviceId) ?? null,
     [devices, selectedDeviceId],
@@ -178,7 +185,8 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
   }, []);
 
   useMonitorShortcuts({
-    enabled: !shortcutsOpen,
+    enabled:
+      shortcutsPreferenceReady && characterShortcutsEnabled && !shortcutsOpen,
     onFocusSearch: focusVehicleSearch,
     onRefresh: refreshAll,
     onOpenHelp: openShortcutHelp,
@@ -296,7 +304,9 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
     <div className="min-h-dvh bg-app text-foreground xl:flex xl:h-dvh xl:flex-col xl:overflow-hidden">
       <KeyboardShortcutsDialog
         open={shortcutsOpen}
+        shortcutsEnabled={characterShortcutsEnabled}
         onOpenChange={setShortcutsOpen}
+        onShortcutsEnabledChange={setCharacterShortcutsEnabled}
       />
       <a
         href="#fleet-data-heading"
@@ -317,6 +327,9 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
             <MonitorSyncControls
               fleetState={devicesState}
               positionState={positionState}
+              shortcutsEnabled={
+                shortcutsPreferenceReady && characterShortcutsEnabled
+              }
               onRefresh={refreshAll}
               onOpenShortcuts={openShortcutHelp}
             />
@@ -359,6 +372,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
               <h1
                 id="fleet-data-heading"
                 className="text-base font-semibold text-foreground"
+                data-focus-target
               >
                 Estado de la flota
               </h1>
@@ -501,6 +515,9 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                         onSelectDevice={persistDeviceSelection}
                         filterStorageKey={filterStorageKey}
                         searchFocusRequest={searchFocusRequest}
+                        shortcutsEnabled={
+                          shortcutsPreferenceReady && characterShortcutsEnabled
+                        }
                       />
                     </div>
 

@@ -194,6 +194,9 @@ export function LoginForm() {
       aria-busy={isSubmitting}
       onSubmit={handleSubmit}
       className="space-y-4"
+      tabIndex={-1}
+      data-focus-target
+      aria-labelledby="login-heading"
     >
       <div className="space-y-1.5">
         <label

@@ -417,6 +417,16 @@ textarea::placeholder {
   font-family: var(--font-inter), sans-serif;
 }
 
+/*
+ * Para controles ubicados dentro de regiones
+ * con overflow. El indicador se dibuja dentro
+ * del propio target y no puede quedar recortado.
+ */
+.focus-inset:focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px var(--focus-offset);
+}
+
 .vehicle-map-popup {
   min-width: 170px;
 }
@@ -602,5 +612,37 @@ textarea::placeholder {
 
   .vehicle-marker-root:focus-visible .vehicle-marker__surface {
     outline: 3px solid Highlight;
+  }
+}
+
+@media (forced-colors: active) {
+  /*
+   * La selección debe continuar siendo visible
+   * aunque los colores personalizados sean
+   * sustituidos por el sistema operativo.
+   */
+  [aria-pressed="true"],
+  [aria-current="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  [aria-pressed="true"] {
+    border-color: Highlight !important;
+  }
+
+  [aria-current="true"] {
+    border-left-color: Highlight !important;
+  }
+
+  .vehicle-marker__surface {
+    border-color: Highlight;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .vehicle-marker__status {
+    border-color: Canvas;
+    background: CanvasText;
   }
 }

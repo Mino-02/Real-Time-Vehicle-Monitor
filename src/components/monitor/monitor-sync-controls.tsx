@@ -15,7 +15,7 @@ import type { VehiclePositionState } from "@/hooks/use-vehicle-position";
 type MonitorSyncControlsProps = {
   fleetState: FleetDevicesState;
   positionState: VehiclePositionState;
-
+  shortcutsEnabled: boolean;
   onRefresh: () => void;
   onOpenShortcuts: () => void;
 };
@@ -23,6 +23,7 @@ type MonitorSyncControlsProps = {
 export function MonitorSyncControls({
   fleetState,
   positionState,
+  shortcutsEnabled,
   onRefresh,
   onOpenShortcuts,
 }: MonitorSyncControlsProps) {
@@ -87,7 +88,7 @@ export function MonitorSyncControls({
       <button
         type="button"
         aria-label="Actualizar flota y posición"
-        aria-keyshortcuts="R"
+        aria-keyshortcuts={shortcutsEnabled ? "r" : undefined}
         title="Actualizar datos (R)"
         onClick={onRefresh}
         className="grid size-10 place-items-center rounded-control border border-control bg-surface text-secondary transition-colors duration-150 ease-out hover:border-control-hover hover:bg-surface-subtle hover:text-foreground"
@@ -105,7 +106,7 @@ export function MonitorSyncControls({
       <button
         type="button"
         aria-label="Mostrar atajos de teclado"
-        aria-keyshortcuts="Shift+/"
+        aria-keyshortcuts={shortcutsEnabled ? "?" : undefined}
         title="Atajos de teclado (?)"
         onClick={onOpenShortcuts}
         className="grid size-10 place-items-center rounded-control border border-control bg-surface text-secondary transition-colors duration-150 ease-out hover:border-control-hover hover:bg-surface-subtle hover:text-foreground"
