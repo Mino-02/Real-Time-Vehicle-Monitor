@@ -20,6 +20,12 @@ import { KeyboardShortcutsDialog } from "@/components/monitor/keyboard-shortcuts
 import { MonitorSyncControls } from "@/components/monitor/monitor-sync-controls";
 import { useFleetDevices } from "@/hooks/use-fleet-devices";
 import { useMonitorShortcuts } from "@/hooks/use-monitor-shortcuts";
+import {
+  MonitorViewSwitcher,
+  type MonitorView,
+} from "@/components/monitor/monitor-view-switcher";
+
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 import type { DeviceSummary, SessionUser } from "@/lib/traccar/types";
 
@@ -178,6 +184,10 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
     onOpenHelp: openShortcutHelp,
   });
 
+  const [activeView, setActiveView] = useState<MonitorView>("vehicles");
+
+  const isThreePanelLayout = useMediaQuery("(min-width: 1280px)");
+
   const persistDeviceSelection = useCallback(
     (deviceId: number) => {
       setSelectedDeviceId(deviceId);
@@ -283,7 +293,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
   ]);
 
   return (
-    <div className="min-h-dvh bg-app text-foreground">
+    <div className="min-h-dvh bg-app text-foreground xl:flex xl:h-dvh xl:flex-col xl:overflow-hidden">
       <KeyboardShortcutsDialog
         open={shortcutsOpen}
         onOpenChange={setShortcutsOpen}
@@ -299,11 +309,11 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
         {selectedDevice ? `Vehículo seleccionado: ${selectedDevice.name}` : ""}
       </div>
 
-      <header className="border-b border-divider bg-surface">
-        <div className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2 sm:px-6">
+      <header className="shrink-0 border-b border-divider bg-surface">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-4 md:flex md:min-h-14 md:px-6">
           <BrandLockup />
 
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <div className="flex shrink-0 items-center justify-end gap-2 md:ml-auto">
             <MonitorSyncControls
               fleetState={devicesState}
               positionState={positionState}
@@ -313,10 +323,10 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
             <div
               aria-hidden="true"
-              className="hidden h-6 w-px bg-divider lg:block"
+              className="hidden h-6 w-px bg-divider xl:block"
             />
 
-            <div className="hidden max-w-48 lg:block">
+            <div className="hidden max-w-48 xl:block">
               <p className="truncate text-xs font-semibold text-foreground">
                 {user.name}
               </p>
@@ -326,16 +336,23 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
               )}
             </div>
 
-            <ThemeSwitcher />
             <LogoutButton />
+          </div>
+
+          <div className="col-span-2 flex items-center justify-between border-t border-divider pt-2 md:col-auto md:border-t-0 md:pt-0">
+            <span className="text-xs font-medium text-muted md:hidden">
+              Apariencia
+            </span>
+
+            <ThemeSwitcher />
           </div>
         </div>
       </header>
 
-      <main className="p-3 sm:p-4">
+      <main className="min-w-0 p-2 sm:p-3 xl:min-h-0 xl:flex-1 xl:overflow-hidden xl:p-4">
         <section
           aria-labelledby="fleet-data-heading"
-          className="flex min-h-[calc(100dvh-5.5rem)] flex-col overflow-hidden rounded-panel border border-divider bg-surface lg:h-[calc(100dvh-5.5rem)]"
+          className="flex min-w-0 flex-col overflow-hidden rounded-panel border border-divider bg-surface xl:h-full xl:min-h-0"
         >
           <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-divider px-4 py-3">
             <div>
@@ -462,27 +479,51 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                   </div>
                 </div>
               ) : (
-                <div className="grid min-h-0 flex-1 border-t border-divider lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
-                  <div className="h-136 min-h-0 border-b border-divider lg:h-auto lg:border-b-0 lg:border-r">
-                    <VehicleList
-                      devices={devices}
-                      selectedDeviceId={selectedDeviceId}
-                      onSelectDevice={persistDeviceSelection}
-                      filterStorageKey={filterStorageKey}
-                      searchFocusRequest={searchFocusRequest}
+                <>
+                  <div className="shrink-0 border-y border-divider bg-surface px-2 py-2 xl:hidden">
+                    <MonitorViewSwitcher
+                      activeView={activeView}
+                      vehicleCount={devices.length}
+                      onViewChange={setActiveView}
                     />
                   </div>
 
-                  <div className="grid min-h-0 min-w-0 grid-rows-[minmax(28rem,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-1">
-                    <div className="min-h-112 min-w-0 border-b border-divider xl:min-h-0 xl:border-b-0 xl:border-r">
+                  <div className="min-h-0 flex-1 xl:grid xl:grid-cols-[22rem_minmax(0,1fr)_20rem] xl:border-t xl:border-divider 2xl:grid-cols-[24rem_minmax(0,1fr)_22rem]">
+                    <div
+                      id="monitor-vehicles-panel"
+                      className={`h-[min(70dvh,44rem)] min-h-128 xl:block xl:h-auto xl:min-h-0 xl:border-r xl:border-divider ${
+                        activeView === "vehicles" ? "block" : "hidden"
+                      }`}
+                    >
+                      <VehicleList
+                        devices={devices}
+                        selectedDeviceId={selectedDeviceId}
+                        onSelectDevice={persistDeviceSelection}
+                        filterStorageKey={filterStorageKey}
+                        searchFocusRequest={searchFocusRequest}
+                      />
+                    </div>
+
+                    <div
+                      id="monitor-map-panel"
+                      className={`h-[min(70dvh,44rem)] min-h-128 min-w-0 xl:block xl:h-auto xl:min-h-0 xl:border-r xl:border-divider ${
+                        activeView === "map" ? "block" : "hidden"
+                      }`}
+                    >
                       <VehicleMapPanel
                         device={selectedDevice}
                         positionState={positionState}
                         onRetry={refreshPosition}
+                        isVisible={isThreePanelLayout || activeView === "map"}
                       />
                     </div>
 
-                    <div className="min-h-0">
+                    <div
+                      id="monitor-details-panel"
+                      className={`h-[min(70dvh,44rem)] min-h-128 min-w-0 overflow-hidden xl:block xl:h-auto xl:min-h-0 ${
+                        activeView === "details" ? "block" : "hidden"
+                      }`}
+                    >
                       <SelectedVehiclePanel
                         device={selectedDevice}
                         positionState={positionState}
@@ -490,7 +531,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                       />
                     </div>
                   </div>
-                </div>
+                </>
               )}
             </div>
           )}

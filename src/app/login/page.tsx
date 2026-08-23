@@ -58,7 +58,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       </a>
 
       <header className="h-14 border-b border-divider bg-surface">
-        <div className="flex h-full items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex h-full items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
           <BrandLockup />
           <ThemeSwitcher />
         </div>
@@ -120,7 +120,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <section
           aria-labelledby="login-heading"
-          className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center bg-surface px-5 py-10 sm:px-8 lg:min-h-0"
+          className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center bg-surface px-4 py-8 sm:px-8 sm:py-10 lg:min-h-0"
         >
           <div className="w-full max-w-sm">
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">

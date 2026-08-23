@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, LogOut } from "lucide-react";
+import { LoaderCircle, LogOut, CircleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -39,14 +39,21 @@ export function LogoutButton() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="relative flex shrink-0 items-center">
       {errorMessage && (
-        <p
+        <div
           role="alert"
-          className="max-w-52 text-right text-xs leading-5 text-critical"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-1200 flex w-[min(18rem,calc(100vw-1.5rem))] items-start gap-2 rounded-panel border border-critical-border bg-critical-surface p-3 text-critical shadow-overlay"
         >
-          {errorMessage}
-        </p>
+          <CircleAlert
+            aria-hidden="true"
+            size={16}
+            strokeWidth={1.8}
+            className="mt-0.5 shrink-0"
+          />
+
+          <p className="text-xs leading-5">{errorMessage}</p>
+        </div>
       )}
 
       <button

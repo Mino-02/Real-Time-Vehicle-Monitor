@@ -100,7 +100,7 @@ export function KeyboardShortcutsDialog({
           closeDialog();
         }
       }}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-border-default bg-surface p-0 text-foreground shadow-overlay backdrop:bg-black/50"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-panel border border-border-default bg-surface p-0 text-foreground shadow-overlay backdrop:bg-black/50"
     >
       <header className="flex min-h-14 items-center justify-between gap-4 border-b border-divider px-4 py-3">
         <div>

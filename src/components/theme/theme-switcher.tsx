@@ -107,7 +107,7 @@ export function ThemeSwitcher() {
     <div
       role="group"
       aria-label="Apariencia de la interfaz"
-      className="flex items-center gap-2"
+      className="flex shrink-0 items-center gap-2"
     >
       <span className="hidden text-xs font-medium text-muted sm:inline">
         Tema

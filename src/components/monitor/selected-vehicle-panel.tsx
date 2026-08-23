@@ -41,7 +41,7 @@ function DetailItem({ label, children }: DetailItemProps) {
     <div className="min-h-16 bg-surface p-3">
       <dt className="text-xs font-medium text-muted">{label}</dt>
 
-      <dd className="mt-1 text-sm font-medium leading-5 text-foreground">
+      <dd className="mt-1 min-w-0 wrap-break-word text-sm font-medium leading-5 text-foreground">
         {children}
       </dd>
     </div>
@@ -68,7 +68,7 @@ function PositionSkeleton() {
     >
       <div className="h-24 rounded-panel bg-surface-subtle" />
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden border border-divider bg-divider">
+      <div className="grid grid-cols-1 gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2 xl:grid-cols-1">
         {Array.from({
           length: 8,
         }).map((_, index) => (
@@ -424,7 +424,7 @@ export function SelectedVehiclePanel({
                   Dirección aproximada
                 </p>
 
-                <p className="mt-1 text-sm leading-6 text-foreground">
+                <p className="mt-1 break-words text-sm leading-6 text-foreground">
                   {position.address}
                 </p>
               </div>

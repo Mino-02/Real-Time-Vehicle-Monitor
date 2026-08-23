@@ -68,7 +68,7 @@ export function MonitorSyncControls({
       <div
         aria-label={statusLabel}
         title={statusLabel}
-        className={`hidden min-w-36 items-center gap-2 text-xs font-medium md:flex ${statusClassName}`}
+        className={`hidden min-w-36 items-center gap-2 text-xs font-medium xl:flex ${statusClassName}`}
       >
         <StatusIcon
           aria-hidden="true"

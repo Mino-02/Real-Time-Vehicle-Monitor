@@ -11,6 +11,7 @@ type VehicleMapPanelProps = {
   device: DeviceSummary | null;
   positionState: VehiclePositionState;
   onRetry: () => void;
+  isVisible?: boolean;
 };
 
 function MapLoadingState() {
@@ -40,6 +41,7 @@ export function VehicleMapPanel({
   device,
   positionState,
   onRetry,
+  isVisible = true,
 }: VehicleMapPanelProps) {
   const position = positionState.position;
 
@@ -168,31 +170,44 @@ export function VehicleMapPanel({
       )}
 
       {device && position && (
-        <div className="relative min-h-0 flex-1">
-          <VehicleMap key={device.id} device={device} position={position} />
-
+        <>
           {positionState.error && (
             <div
               role="status"
-              className="absolute left-3 top-3 z-850 max-w-sm rounded-control border border-warning-border bg-warning-surface px-3 py-2 text-xs leading-5 text-warning shadow-overlay"
+              className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-warning-border bg-warning-surface px-3 py-2.5 text-warning"
             >
-              <p className="font-semibold">Actualización interrumpida</p>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold">
+                  Actualización interrumpida
+                </p>
 
-              <p className="mt-0.5">{positionState.error.message}</p>
+                <p className="mt-0.5 text-xs leading-5">
+                  {positionState.error.message}
+                </p>
+              </div>
 
               {positionState.error.retryable && (
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="mt-2 inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface"
                 >
-                  <RotateCw aria-hidden="true" size={13} strokeWidth={1.8} />
-                  Reintentar ahora
+                  <RotateCw aria-hidden="true" size={14} strokeWidth={1.8} />
+                  Reintentar
                 </button>
               )}
             </div>
           )}
-        </div>
+
+          <div className="relative min-h-0 flex-1">
+            <VehicleMap
+              key={device.id}
+              device={device}
+              position={position}
+              isVisible={isVisible}
+            />
+          </div>
+        </>
       )}
     </section>
   );

@@ -377,11 +377,21 @@ textarea::placeholder {
 }
 
 .leaflet-control-attribution {
+  max-width: min(75vw, 38rem);
+  white-space: normal;
   border-radius: 4px 0 0 0;
   background: var(--surface-1) !important;
   color: var(--text-2) !important;
   font-size: 10px !important;
   line-height: 1.35 !important;
+  text-align: right;
+}
+
+@media (max-width: 639px) {
+  .leaflet-control-attribution {
+    max-width: calc(100vw - 6rem);
+    font-size: 9px !important;
+  }
 }
 
 .leaflet-control-attribution a {

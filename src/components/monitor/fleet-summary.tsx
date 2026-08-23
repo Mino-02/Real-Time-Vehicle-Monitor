@@ -56,8 +56,13 @@ export function FleetSummary({ meta }: FleetSummaryProps) {
 
   return (
     <dl className="grid shrink-0 grid-cols-2 gap-px bg-divider md:grid-cols-5">
-      {metrics.map(({ label, value, icon: Icon, iconClassName }) => (
-        <div key={label} className="min-h-20 bg-surface px-4 py-3">
+      {metrics.map(({ label, value, icon: Icon, iconClassName }, index) => (
+        <div
+          key={label}
+          className={`min-h-20 bg-surface px-3 py-3 sm:px-4 ${
+            index === 0 ? "col-span-2 md:col-span-1" : ""
+          }`}
+        >
           <dt className="flex items-center gap-2 text-xs font-medium text-muted">
             <Icon
               aria-hidden="true"

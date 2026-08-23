@@ -32,6 +32,7 @@ type LeafletModule = typeof import("leaflet");
 type VehicleMapProps = {
   device: DeviceSummary;
   position: VehiclePosition;
+  isVisible?: boolean;
 };
 
 const BASEMAPS = {
@@ -240,7 +241,11 @@ function configureMarkerAccessibility(
   };
 }
 
-export function VehicleMap({ device, position }: VehicleMapProps) {
+export function VehicleMap({
+  device,
+  position,
+  isVisible = true,
+}: VehicleMapProps) {
   const resolvedTheme = useResolvedTheme();
 
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -448,6 +453,50 @@ export function VehicleMap({ device, position }: VehicleMapProps) {
       referenceLayerRef.current = null;
     };
   }, []);
+
+  /*
+   * Leaflet puede haberse inicializado mientras su
+   * panel responsive estaba oculto. Cuando vuelve
+   * a ser visible, recalculamos su tamaño.
+   */
+  useEffect(() => {
+    if (!isMapReady || !isVisible) {
+      return;
+    }
+
+    const map = mapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    let secondFrame: number | null = null;
+
+    const firstFrame = window.requestAnimationFrame(() => {
+      map.invalidateSize({
+        pan: false,
+      });
+
+      /*
+       * El segundo frame cubre cambios de layout
+       * que terminan de resolverse después del
+       * primer cálculo del navegador.
+       */
+      secondFrame = window.requestAnimationFrame(() => {
+        map.invalidateSize({
+          pan: false,
+        });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+
+      if (secondFrame !== null) {
+        window.cancelAnimationFrame(secondFrame);
+      }
+    };
+  }, [isMapReady, isVisible]);
 
   /*
    * Cambiar light/dark sustituye únicamente las
