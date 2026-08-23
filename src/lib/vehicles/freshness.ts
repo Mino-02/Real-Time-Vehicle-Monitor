@@ -77,7 +77,7 @@ export function getDataFreshness(
 export function getDataFreshnessLabel(freshness: DataFreshness): string {
   switch (freshness) {
     case "current":
-      return "Al día";
+      return "Reciente";
 
     case "delayed":
       return "Con retraso";
@@ -86,9 +86,9 @@ export function getDataFreshnessLabel(freshness: DataFreshness): string {
       return "Desactualizado";
 
     case "expired":
-      return "Señal antigua";
+      return "Sin actualización reciente";
 
     case "unavailable":
-      return "Sin dato";
+      return "Sin datos";
   }
 }

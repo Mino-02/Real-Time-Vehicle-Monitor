@@ -3,6 +3,7 @@ import { Clock3, Keyboard, ListFilter, type LucideIcon } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { AccessibilityMenu } from "@/components/accessibility/accessibility-menu";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión",
@@ -61,6 +62,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="flex h-full items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
           <BrandLockup />
           <ThemeSwitcher />
+          <AccessibilityMenu />
         </div>
       </header>
 

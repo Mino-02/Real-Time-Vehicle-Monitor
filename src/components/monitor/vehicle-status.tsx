@@ -1,92 +1,85 @@
-import { Ban, CircleHelp, Radio, WifiOff, type LucideIcon } from "lucide-react";
+import { Ban, CircleHelp, WifiOff } from "lucide-react";
 
 import type { DeviceSummary } from "@/lib/traccar/types";
 
-import {
-  getVehicleOperationalStatus,
-  type VehicleOperationalStatus,
-} from "@/lib/vehicles/view";
-
-type VehicleStatusAppearance = "inline" | "badge";
-
 type VehicleStatusProps = {
   device: DeviceSummary;
-  appearance?: VehicleStatusAppearance;
-};
-
-type StatusConfiguration = {
-  label: string;
-  icon: LucideIcon;
-  inlineClassName: string;
-  badgeClassName: string;
-};
-
-const STATUS_CONFIGURATION: Record<
-  VehicleOperationalStatus,
-  StatusConfiguration
-> = {
-  online: {
-    label: "En línea",
-    icon: Radio,
-    inlineClassName: "text-normal",
-
-    badgeClassName: "border-normal-border bg-normal-surface text-normal",
-  },
-
-  offline: {
-    label: "Sin conexión",
-    icon: WifiOff,
-    inlineClassName: "text-offline",
-
-    badgeClassName: "border-offline-border bg-offline-surface text-offline",
-  },
-
-  unknown: {
-    label: "Desconocido",
-    icon: CircleHelp,
-    inlineClassName: "text-info",
-
-    badgeClassName: "border-info-border bg-info-surface text-info",
-  },
-
-  disabled: {
-    label: "Deshabilitado",
-    icon: Ban,
-    inlineClassName: "text-offline",
-
-    badgeClassName: "border-offline-border bg-offline-surface text-offline",
-  },
+  appearance?: "inline" | "badge";
 };
 
 export function VehicleStatus({
   device,
   appearance = "inline",
 }: VehicleStatusProps) {
-  const status = getVehicleOperationalStatus(device);
+  const status = device.disabled ? "disabled" : device.status;
 
-  const configuration = STATUS_CONFIGURATION[status];
+  const baseClassName =
+    appearance === "badge"
+      ? "inline-flex min-h-7 items-center gap-1.5 rounded-control border px-2 text-xs font-medium"
+      : "inline-flex items-center gap-1.5 text-xs font-medium";
 
-  const Icon = configuration.icon;
-
-  if (appearance === "badge") {
+  if (status === "online") {
     return (
       <span
-        className={`inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-control border px-2 text-xs font-medium ${configuration.badgeClassName}`}
+        data-connection-status="online"
+        className={`${baseClassName} ${
+          appearance === "badge"
+            ? "border-success-border bg-success-surface text-success"
+            : "text-success"
+        }`}
       >
-        <Icon aria-hidden="true" size={14} strokeWidth={1.8} />
+        <span aria-hidden="true" className="connection-online-indicator">
+          <span className="connection-online-indicator__pulse" />
+          <span className="connection-online-indicator__dot" />
+        </span>
+        En línea
+      </span>
+    );
+  }
 
-        <span>{configuration.label}</span>
+  if (status === "offline") {
+    return (
+      <span
+        data-connection-status="offline"
+        className={`${baseClassName} ${
+          appearance === "badge"
+            ? "border-offline-border bg-offline-surface text-offline"
+            : "text-muted"
+        }`}
+      >
+        <WifiOff aria-hidden="true" size={14} strokeWidth={1.8} />
+        Fuera de línea
+      </span>
+    );
+  }
+
+  if (status === "disabled") {
+    return (
+      <span
+        data-connection-status="disabled"
+        className={`${baseClassName} ${
+          appearance === "badge"
+            ? "border-divider bg-surface-subtle text-muted"
+            : "text-muted"
+        }`}
+      >
+        <Ban aria-hidden="true" size={14} strokeWidth={1.8} />
+        Deshabilitado
       </span>
     );
   }
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${configuration.inlineClassName}`}
+      data-connection-status="unknown"
+      className={`${baseClassName} ${
+        appearance === "badge"
+          ? "border-info-border bg-info-surface text-info"
+          : "text-info"
+      }`}
     >
-      <Icon aria-hidden="true" size={14} strokeWidth={1.8} />
-
-      <span>{configuration.label}</span>
+      <CircleHelp aria-hidden="true" size={14} strokeWidth={1.8} />
+      Estado desconocido
     </span>
   );
 }

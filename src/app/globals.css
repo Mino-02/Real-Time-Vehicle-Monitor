@@ -150,6 +150,42 @@
   --overlay-shadow: 0 14px 40px rgb(0 0 0 / 0.42);
 }
 
+html[data-contrast="high"] {
+  --app-bg: #ffffff;
+
+  --surface-1: #ffffff;
+  --surface-2: #f3f3f3;
+  --surface-3: #e5e5e5;
+
+  --text-1: #000000;
+  --text-2: #161616;
+  --text-3: #333333;
+
+  --border-subtle: #767676;
+  --border-default: #4c4c4c;
+  --border-interactive: #333333;
+
+  --focus-ring: #005f49;
+}
+
+html.dark[data-contrast="high"] {
+  --app-bg: #000000;
+
+  --surface-1: #000000;
+  --surface-2: #101010;
+  --surface-3: #1b1b1b;
+
+  --text-1: #ffffff;
+  --text-2: #f2f2f2;
+  --text-3: #d2d2d2;
+
+  --border-subtle: #929292;
+  --border-default: #bcbcbc;
+  --border-interactive: #dddddd;
+
+  --focus-ring: #5cffd7;
+}
+
 @theme inline {
   --font-sans: var(--font-inter);
 
@@ -536,7 +572,7 @@ textarea::placeholder {
  */
 .vehicle-marker--online .vehicle-marker__status {
   border-radius: 50%;
-  background: var(--normal-fg);
+  background: var(--success-fg);
 }
 
 /*
@@ -645,4 +681,57 @@ textarea::placeholder {
     border-color: Canvas;
     background: CanvasText;
   }
+}
+
+.connection-online-indicator {
+  position: relative;
+  display: inline-flex;
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.connection-online-indicator__dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.connection-online-indicator__pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0;
+  animation: connection-online-pulse 2.4s ease-out infinite;
+}
+
+@keyframes connection-online-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.45;
+  }
+
+  65%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connection-online-indicator__pulse {
+    animation: none;
+  }
+}
+
+html[data-motion="reduced"] .connection-online-indicator__pulse {
+  animation: none;
 }

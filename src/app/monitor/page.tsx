@@ -12,6 +12,7 @@ import {
   getCurrentSession,
   TRACCAR_SESSION_COOKIE,
 } from "@/lib/traccar/server";
+import { AccessibilityMenu } from "@/components/accessibility/accessibility-menu";
 
 function SessionValidationError() {
   return (
@@ -22,6 +23,7 @@ function SessionValidationError() {
 
           <div className="flex items-center gap-3">
             <ThemeSwitcher />
+            <AccessibilityMenu />
             <LogoutButton />
           </div>
         </div>

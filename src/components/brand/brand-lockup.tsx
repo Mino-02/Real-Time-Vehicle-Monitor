@@ -1,20 +1,14 @@
-import { Route } from "lucide-react";
-
 export function BrandLockup() {
   return (
-    <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-      <span className="grid size-8 place-items-center rounded-control bg-accent text-accent-contrast">
-        <Route aria-hidden="true" size={18} strokeWidth={2} />
-      </span>
-
-      <div className="flex min-w-0 items-baseline gap-2">
-        <span className="shrink-0 text-sm font-bold tracking-[-0.01em] text-foreground">
-          SIMON
-        </span>
-
-        <span className="hidden truncate text-xs text-muted sm:inline">
-          Control de flota
-        </span>
+    <div className="flex min-w-0 shrink-0 items-center">
+      <div className="inline-flex h-10 items-center rounded-control bg-[#0B0F14] px-2.5">
+        <img
+          src="/brand/simon-logo.svg"
+          alt="Simon, optimiza tu movilidad"
+          width={512}
+          height={211}
+          className="h-7 w-auto"
+        />
       </div>
     </div>
   );

@@ -2,24 +2,38 @@
 
 import { useEffect, useState } from "react";
 
+const QUERY = "(prefers-reduced-motion: reduce)";
+
 export function usePrefersReducedMotion() {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mediaQuery = window.matchMedia(QUERY);
 
-    function updatePreference() {
-      setPrefersReducedMotion(mediaQuery.matches);
+    function update() {
+      setReduced(
+        mediaQuery.matches ||
+          document.documentElement.dataset.motion === "reduced",
+      );
     }
 
-    updatePreference();
+    update();
 
-    mediaQuery.addEventListener("change", updatePreference);
+    mediaQuery.addEventListener("change", update);
+
+    const observer = new MutationObserver(update);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion"],
+    });
 
     return () => {
-      mediaQuery.removeEventListener("change", updatePreference);
+      mediaQuery.removeEventListener("change", update);
+
+      observer.disconnect();
     };
   }, []);
 
-  return prefersReducedMotion;
+  return reduced;
 }

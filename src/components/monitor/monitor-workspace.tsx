@@ -29,6 +29,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCharacterShortcutsPreference } from "@/hooks/use-character-shortcuts-preference";
 
 import type { DeviceSummary, SessionUser } from "@/lib/traccar/types";
+import { AccessibilityMenu } from "../accessibility/accessibility-menu";
 
 type MonitorWorkspaceProps = {
   user: SessionUser;
@@ -358,6 +359,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
             </span>
 
             <ThemeSwitcher />
+            <AccessibilityMenu />
           </div>
         </div>
       </header>

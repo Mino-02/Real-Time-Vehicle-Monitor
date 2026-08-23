@@ -1,3 +1,4 @@
+import { AccessibilityMenu } from "@/components/accessibility/accessibility-menu";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 
@@ -10,6 +11,7 @@ export default function MonitorLoading() {
         <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <BrandLockup />
           <ThemeSwitcher />
+          <AccessibilityMenu />
         </div>
       </header>
 
