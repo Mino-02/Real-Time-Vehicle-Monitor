@@ -23,6 +23,8 @@ import {
 
 import type { DeviceSummary, VehiclePosition } from "@/lib/traccar/types";
 
+import { DataFreshnessStatus } from "@/components/monitor/data-freshness-status";
+
 type SelectedVehiclePanelProps = {
   device: DeviceSummary | null;
   positionState: VehiclePositionState;
@@ -179,7 +181,18 @@ export function SelectedVehiclePanel({
             </p>
           </div>
 
-          <VehicleStatus device={device} appearance="badge" />
+          <div className="flex flex-wrap justify-end gap-1.5">
+            <VehicleStatus device={device} appearance="badge" />
+
+            {position && (
+              <DataFreshnessStatus
+                timestamp={position.fixTime}
+                now={now}
+                appearance="badge"
+                content="label"
+              />
+            )}
+          </div>
         </div>
       </header>
 

@@ -26,10 +26,7 @@ import {
 
 import { VehicleStatus } from "@/components/monitor/vehicle-status";
 
-import {
-  formatAbsoluteTimestamp,
-  formatRelativeTimestamp,
-} from "@/lib/formatters/time";
+import { DataFreshnessStatus } from "@/components/monitor/data-freshness-status";
 
 import type { DeviceSummary } from "@/lib/traccar/types";
 
@@ -47,6 +44,7 @@ type VehicleListProps = {
   selectedDeviceId: number | null;
   onSelectDevice: (deviceId: number) => void;
   filterStorageKey: string;
+  searchFocusRequest: number;
 };
 
 type FilterOption = {
@@ -88,8 +86,10 @@ export function VehicleList({
   selectedDeviceId,
   onSelectDevice,
   filterStorageKey,
+  searchFocusRequest,
 }: VehicleListProps) {
   const rowReferences = useRef(new Map<number, HTMLButtonElement>());
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
 
@@ -104,6 +104,21 @@ export function VehicleList({
   const [now, setNow] = useState(() => Date.now());
 
   const isFiltering = query !== deferredQuery;
+
+  useEffect(() => {
+    if (searchFocusRequest <= 0) {
+      return;
+    }
+
+    const searchInput = searchInputRef.current;
+
+    if (!searchInput) {
+      return;
+    }
+
+    searchInput.focus();
+    searchInput.select();
+  }, [searchFocusRequest]);
 
   useEffect(() => {
     try {
@@ -345,11 +360,22 @@ export function VehicleList({
             value={query}
             autoComplete="off"
             spellCheck={false}
+            ref={searchInputRef}
+            aria-keyshortcuts="/"
             aria-controls="vehicle-results"
             placeholder="Nombre, ID, modelo…"
             onChange={(event) => setQuery(event.target.value)}
             className="h-10 w-full rounded-control border border-control bg-surface pl-9 pr-10 text-sm text-foreground transition-colors duration-150 ease-out hover:border-control-hover"
           />
+
+          {!query && (
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 top-1/2 inline-flex min-h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-sm border border-divider bg-surface-subtle px-1 font-mono text-[11px] font-semibold text-muted"
+            >
+              /
+            </kbd>
+          )}
 
           {query && (
             <button
@@ -473,10 +499,6 @@ export function VehicleList({
 
               const isTabStop = device.id === activeTabStopId;
 
-              const absoluteTimestamp = formatAbsoluteTimestamp(
-                device.lastUpdate,
-              );
-
               return (
                 <li key={device.id}>
                   <button
@@ -527,19 +549,11 @@ export function VehicleList({
                     <div className="ml-3 flex min-w-30 flex-col items-end gap-1">
                       <VehicleStatus device={device} />
 
-                      {device.lastUpdate ? (
-                        <time
-                          dateTime={device.lastUpdate}
-                          title={absoluteTimestamp}
-                          className="data-numeric text-xs text-muted"
-                        >
-                          {formatRelativeTimestamp(device.lastUpdate, now)}
-                        </time>
-                      ) : (
-                        <span className="text-xs text-muted">
-                          Sin actualización
-                        </span>
-                      )}
+                      <DataFreshnessStatus
+                        timestamp={device.lastUpdate}
+                        now={now}
+                        content="age"
+                      />
                     </div>
                   </button>
                 </li>

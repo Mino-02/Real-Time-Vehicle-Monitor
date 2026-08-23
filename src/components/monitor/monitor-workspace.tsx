@@ -1,11 +1,13 @@
 "use client";
 
-import { LoaderCircle, RotateCw, ServerOff, Truck } from "lucide-react";
-
-import { useRouter } from "next/navigation";
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
+import {
+  LoaderCircle,
+  RotateCw,
+  ServerOff,
+  Truck,
+  TriangleAlert,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { FleetSummary } from "@/components/monitor/fleet-summary";
@@ -14,27 +16,12 @@ import { VehicleList } from "@/components/monitor/vehicle-list";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { VehicleMapPanel } from "@/components/map/vehicle-map-panel";
 import { useVehiclePosition } from "@/hooks/use-vehicle-position";
+import { KeyboardShortcutsDialog } from "@/components/monitor/keyboard-shortcuts-dialog";
+import { MonitorSyncControls } from "@/components/monitor/monitor-sync-controls";
+import { useFleetDevices } from "@/hooks/use-fleet-devices";
+import { useMonitorShortcuts } from "@/hooks/use-monitor-shortcuts";
 
-import type {
-  ApiErrorResponse,
-  DeviceSummary,
-  DevicesResponse,
-  SessionUser,
-} from "@/lib/traccar/types";
-
-type DevicesLoadState =
-  | {
-      status: "loading";
-    }
-  | {
-      status: "success";
-      data: DevicesResponse;
-    }
-  | {
-      status: "error";
-      message: string;
-      retryable: boolean;
-    };
+import type { DeviceSummary, SessionUser } from "@/lib/traccar/types";
 
 type MonitorWorkspaceProps = {
   user: SessionUser;
@@ -70,61 +57,6 @@ function parseDeviceId(value: string | null): number | null {
   }
 
   return parsedValue;
-}
-
-function isErrorPayload(value: unknown): value is ApiErrorResponse {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  return "error" in value;
-}
-
-function FleetConnectionStatus({ state }: { state: DevicesLoadState }) {
-  if (state.status === "loading") {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex min-w-40 items-center gap-2 text-xs font-medium text-secondary"
-      >
-        <LoaderCircle
-          aria-hidden="true"
-          size={15}
-          strokeWidth={1.8}
-          className="animate-spin motion-reduce:animate-none"
-        />
-
-        <span>Sincronizando flota</span>
-      </div>
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex min-w-40 items-center gap-2 text-xs font-medium text-warning"
-      >
-        <ServerOff aria-hidden="true" size={15} strokeWidth={1.8} />
-
-        <span>Datos no disponibles</span>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex min-w-40 items-center gap-2 text-xs font-medium text-secondary"
-    >
-      <Truck aria-hidden="true" size={15} strokeWidth={1.8} />
-
-      <span className="data-numeric">{state.data.meta.total} vehículos</span>
-    </div>
-  );
 }
 
 function FleetLoadingState() {
@@ -200,13 +132,11 @@ function FleetLoadingState() {
 }
 
 export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
-  const router = useRouter();
+  const { state: devicesState, refresh: refreshFleet } = useFleetDevices();
 
-  const requestControllerRef = useRef<AbortController | null>(null);
+  const [searchFocusRequest, setSearchFocusRequest] = useState(0);
 
-  const [devicesState, setDevicesState] = useState<DevicesLoadState>({
-    status: "loading",
-  });
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   const [selectedDeviceId, setSelectedDeviceId] = useState<number | null>(null);
 
@@ -227,6 +157,26 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
   const { state: positionState, refresh: refreshPosition } = useVehiclePosition(
     selectedDevice?.id ?? null,
   );
+
+  const refreshAll = useCallback(() => {
+    refreshFleet();
+    refreshPosition();
+  }, [refreshFleet, refreshPosition]);
+
+  const focusVehicleSearch = useCallback(() => {
+    setSearchFocusRequest((currentValue) => currentValue + 1);
+  }, []);
+
+  const openShortcutHelp = useCallback(() => {
+    setShortcutsOpen(true);
+  }, []);
+
+  useMonitorShortcuts({
+    enabled: !shortcutsOpen,
+    onFocusSearch: focusVehicleSearch,
+    onRefresh: refreshAll,
+    onOpenHelp: openShortcutHelp,
+  });
 
   const persistDeviceSelection = useCallback(
     (deviceId: number) => {
@@ -251,96 +201,6 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
     },
     [selectionStorageKey],
   );
-
-  const loadDevices = useCallback(async () => {
-    requestControllerRef.current?.abort();
-
-    const abortController = new AbortController();
-
-    requestControllerRef.current = abortController;
-
-    setDevicesState({
-      status: "loading",
-    });
-
-    try {
-      const response = await fetch("/api/devices", {
-        method: "GET",
-        credentials: "same-origin",
-        cache: "no-store",
-        signal: abortController.signal,
-      });
-
-      const payload: unknown = await response.json().catch(() => null);
-
-      if (response.status === 401) {
-        router.replace("/login?reason=session-expired");
-
-        router.refresh();
-
-        return;
-      }
-
-      if (!response.ok) {
-        const errorPayload = isErrorPayload(payload) ? payload : null;
-
-        setDevicesState({
-          status: "error",
-
-          message:
-            errorPayload?.error.message ??
-            "No fue posible cargar los vehículos.",
-
-          retryable: errorPayload?.error.retryable ?? true,
-        });
-
-        return;
-      }
-
-      if (
-        typeof payload !== "object" ||
-        payload === null ||
-        !("devices" in payload) ||
-        !("meta" in payload)
-      ) {
-        setDevicesState({
-          status: "error",
-          message: "El servidor devolvió una respuesta inesperada.",
-          retryable: true,
-        });
-
-        return;
-      }
-
-      setDevicesState({
-        status: "success",
-        data: payload as DevicesResponse,
-      });
-    } catch (error) {
-      const wasAborted = error instanceof Error && error.name === "AbortError";
-
-      if (wasAborted) {
-        return;
-      }
-
-      setDevicesState({
-        status: "error",
-
-        message:
-          "No pudimos comunicarnos con la aplicación. Revisa tu conexión y vuelve a intentarlo.",
-
-        retryable: true,
-      });
-    }
-  }, [router]);
-
-  useEffect(() => {
-    void loadDevices();
-
-    return () => {
-      requestControllerRef.current?.abort();
-    };
-  }, [loadDevices]);
 
   /*
    * Resuelve la selección inicial en este orden:
@@ -424,6 +284,10 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
   return (
     <div className="min-h-dvh bg-app text-foreground">
+      <KeyboardShortcutsDialog
+        open={shortcutsOpen}
+        onOpenChange={setShortcutsOpen}
+      />
       <a
         href="#fleet-data-heading"
         className="fixed left-3 top-3 z-50 -translate-y-20 rounded-control bg-foreground px-3 py-2 text-sm font-semibold text-app transition-transform duration-150 ease-out focus:translate-y-0"
@@ -440,7 +304,12 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
           <BrandLockup />
 
           <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-            <FleetConnectionStatus state={devicesState} />
+            <MonitorSyncControls
+              fleetState={devicesState}
+              positionState={positionState}
+              onRefresh={refreshAll}
+              onOpenShortcuts={openShortcutHelp}
+            />
 
             <div
               aria-hidden="true"
@@ -516,7 +385,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                 {devicesState.retryable && (
                   <button
                     type="button"
-                    onClick={() => void loadDevices()}
+                    onClick={refreshFleet}
                     className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-control border border-control bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-control-hover hover:bg-surface-subtle"
                   >
                     <RotateCw aria-hidden="true" size={16} strokeWidth={1.8} />
@@ -530,6 +399,47 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
           {devicesState.status === "success" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <FleetSummary meta={devicesState.data.meta} />
+
+              {devicesState.refreshError && (
+                <div
+                  role="status"
+                  className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-warning-border bg-warning-surface px-4 py-2.5 text-warning"
+                >
+                  <div className="flex min-w-0 items-start gap-2">
+                    <TriangleAlert
+                      aria-hidden="true"
+                      size={16}
+                      strokeWidth={1.8}
+                      className="mt-0.5 shrink-0"
+                    />
+
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold">
+                        Actualización de flota interrumpida
+                      </p>
+
+                      <p className="mt-0.5 text-xs leading-5">
+                        {devicesState.refreshError.message}
+                      </p>
+                    </div>
+                  </div>
+
+                  {devicesState.refreshError.retryable && (
+                    <button
+                      type="button"
+                      onClick={refreshFleet}
+                      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-control border border-warning-border px-3 text-xs font-semibold transition-colors duration-150 ease-out hover:bg-surface"
+                    >
+                      <RotateCw
+                        aria-hidden="true"
+                        size={14}
+                        strokeWidth={1.8}
+                      />
+                      Reintentar
+                    </button>
+                  )}
+                </div>
+              )}
 
               {devices.length === 0 ? (
                 <div className="flex min-h-40 flex-1 items-center justify-center border-t border-divider p-6">
@@ -559,6 +469,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                       selectedDeviceId={selectedDeviceId}
                       onSelectDevice={persistDeviceSelection}
                       filterStorageKey={filterStorageKey}
+                      searchFocusRequest={searchFocusRequest}
                     />
                   </div>
 
