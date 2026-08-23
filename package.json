@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "simulate:fleet": "node --env-file=.env.simulator scripts/simulate-fleet.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.33.0",

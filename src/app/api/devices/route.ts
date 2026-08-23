@@ -178,14 +178,24 @@ export async function GET() {
     );
   }
 
+  const enabledDevices = devices.filter((device) => !device.disabled);
+
   const responsePayload: DevicesResponse = {
     devices,
     meta: {
       total: devices.length,
-      online: devices.filter((device) => device.status === "online").length,
-      offline: devices.filter((device) => device.status === "offline").length,
-      unknown: devices.filter((device) => device.status === "unknown").length,
+
+      online: enabledDevices.filter((device) => device.status === "online")
+        .length,
+
+      offline: enabledDevices.filter((device) => device.status === "offline")
+        .length,
+
+      unknown: enabledDevices.filter((device) => device.status === "unknown")
+        .length,
+
       disabled: devices.filter((device) => device.disabled).length,
+
       fetchedAt: new Date().toISOString(),
     },
   };

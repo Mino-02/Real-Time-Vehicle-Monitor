@@ -1,29 +1,22 @@
 "use client";
 
-import {
-  Ban,
-  CircleHelp,
-  LoaderCircle,
-  Radio,
-  RotateCw,
-  ServerOff,
-  Truck,
-  WifiOff,
-  type LucideIcon,
-} from "lucide-react";
+import { LoaderCircle, RotateCw, ServerOff, Truck } from "lucide-react";
 
 import { useRouter } from "next/navigation";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LogoutButton } from "@/components/auth/logout-button";
 import { BrandLockup } from "@/components/brand/brand-lockup";
+import { FleetSummary } from "@/components/monitor/fleet-summary";
+import { SelectedVehiclePanel } from "@/components/monitor/selected-vehicle-panel";
+import { VehicleList } from "@/components/monitor/vehicle-list";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 
 import type {
   ApiErrorResponse,
+  DeviceSummary,
   DevicesResponse,
-  FleetMeta,
   SessionUser,
 } from "@/lib/traccar/types";
 
@@ -45,12 +38,13 @@ type MonitorWorkspaceProps = {
   user: SessionUser;
 };
 
-type FleetMetric = {
-  label: string;
-  value: number;
-  icon: LucideIcon;
-  iconClassName: string;
-};
+const EMPTY_DEVICES: DeviceSummary[] = [];
+
+const updateTimeFormatter = new Intl.DateTimeFormat("es-CO", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
 
 function formatUpdateTime(isoDate: string): string {
   const date = new Date(isoDate);
@@ -59,11 +53,21 @@ function formatUpdateTime(isoDate: string): string {
     return "Actualización reciente";
   }
 
-  return new Intl.DateTimeFormat("es-CO", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(date);
+  return updateTimeFormatter.format(date);
+}
+
+function parseDeviceId(value: string | null): number | null {
+  if (!value) {
+    return null;
+  }
+
+  const parsedValue = Number(value);
+
+  if (!Number.isSafeInteger(parsedValue) || parsedValue <= 0) {
+    return null;
+  }
+
+  return parsedValue;
 }
 
 function isErrorPayload(value: unknown): value is ApiErrorResponse {
@@ -127,86 +131,69 @@ function FleetLoadingState() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="min-h-64 p-4"
+      className="flex min-h-0 flex-1 flex-col"
     >
       <span className="sr-only">Cargando vehículos</span>
 
       <div
         aria-hidden="true"
-        className="animate-pulse space-y-4 motion-reduce:animate-none"
+        className="grid shrink-0 grid-cols-2 gap-px bg-divider md:grid-cols-5"
       >
-        <div className="h-4 w-44 rounded-control bg-surface-strong" />
+        {Array.from({ length: 5 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-20 animate-pulse bg-surface px-4 py-3 motion-reduce:animate-none"
+          >
+            <div className="h-3 w-20 rounded-control bg-surface-strong" />
 
-        <div className="grid grid-cols-2 gap-px overflow-hidden border border-divider bg-divider md:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="h-24 bg-surface p-4">
-              <div className="h-3 w-20 rounded-control bg-surface-strong" />
-              <div className="mt-3 h-6 w-12 rounded-control bg-surface-strong" />
+            <div className="mt-3 h-6 w-12 rounded-control bg-surface-strong" />
+          </div>
+        ))}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="grid min-h-0 flex-1 border-t border-divider lg:grid-cols-[24rem_minmax(0,1fr)]"
+      >
+        <div className="border-b border-divider p-3 lg:border-b-0 lg:border-r">
+          <div className="animate-pulse space-y-3 motion-reduce:animate-none">
+            <div className="h-4 w-24 rounded-control bg-surface-strong" />
+
+            <div className="h-10 w-full rounded-control bg-surface-strong" />
+
+            <div className="flex gap-2">
+              <div className="h-9 w-20 rounded-control bg-surface-strong" />
+              <div className="h-9 w-24 rounded-control bg-surface-strong" />
             </div>
-          ))}
+
+            {Array.from({
+              length: 6,
+            }).map((_, index) => (
+              <div key={index} className="h-14 border-t border-divider py-2">
+                <div className="h-4 w-36 rounded-control bg-surface-strong" />
+                <div className="mt-2 h-3 w-24 rounded-control bg-surface-strong" />
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="h-4 w-72 rounded-control bg-surface-strong" />
+        <div className="animate-pulse p-4 motion-reduce:animate-none">
+          <div className="h-5 w-48 rounded-control bg-surface-strong" />
+
+          <div className="mt-5 grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+            {Array.from({
+              length: 6,
+            }).map((_, index) => (
+              <div key={index} className="h-20 bg-surface p-3">
+                <div className="h-3 w-24 rounded-control bg-surface-strong" />
+
+                <div className="mt-3 h-4 w-32 rounded-control bg-surface-strong" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
-  );
-}
-
-function FleetSummary({ meta }: { meta: FleetMeta }) {
-  const metrics: FleetMetric[] = [
-    {
-      label: "Vehículos",
-      value: meta.total,
-      icon: Truck,
-      iconClassName: "text-secondary",
-    },
-    {
-      label: "En línea",
-      value: meta.online,
-      icon: Radio,
-      iconClassName: "text-secondary",
-    },
-    {
-      label: "Sin conexión",
-      value: meta.offline,
-      icon: WifiOff,
-      iconClassName: "text-offline",
-    },
-    {
-      label: "Desconocido",
-      value: meta.unknown,
-      icon: CircleHelp,
-      iconClassName: "text-info",
-    },
-    {
-      label: "Deshabilitados",
-      value: meta.disabled,
-      icon: Ban,
-      iconClassName: "text-muted",
-    },
-  ];
-
-  return (
-    <dl className="grid grid-cols-2 gap-px bg-divider md:grid-cols-5">
-      {metrics.map(({ label, value, icon: Icon, iconClassName }) => (
-        <div key={label} className="min-h-24 bg-surface p-4">
-          <dt className="flex items-center gap-2 text-xs font-medium text-muted">
-            <Icon
-              aria-hidden="true"
-              size={16}
-              strokeWidth={1.8}
-              className={iconClassName}
-            />
-
-            <span>{label}</span>
-          </dt>
-
-          <dd className="data-numeric mt-2 text-2xl font-semibold tracking-tight text-foreground">
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -218,6 +205,46 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
   const [devicesState, setDevicesState] = useState<DevicesLoadState>({
     status: "loading",
   });
+
+  const [selectedDeviceId, setSelectedDeviceId] = useState<number | null>(null);
+
+  const selectionStorageKey = `simon-selected-device:${user.id}`;
+
+  const filterStorageKey = `simon-vehicle-filter:${user.id}`;
+
+  const devices =
+    devicesState.status === "success"
+      ? devicesState.data.devices
+      : EMPTY_DEVICES;
+
+  const selectedDevice = useMemo(
+    () => devices.find((device) => device.id === selectedDeviceId) ?? null,
+    [devices, selectedDeviceId],
+  );
+
+  const persistDeviceSelection = useCallback(
+    (deviceId: number) => {
+      setSelectedDeviceId(deviceId);
+
+      try {
+        window.localStorage.setItem(selectionStorageKey, String(deviceId));
+      } catch {
+        // La selección continúa funcionando
+        // durante la sesión actual.
+      }
+
+      const url = new URL(window.location.href);
+
+      url.searchParams.set("vehicle", String(deviceId));
+
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+    },
+    [selectionStorageKey],
+  );
 
   const loadDevices = useCallback(async () => {
     requestControllerRef.current?.abort();
@@ -253,9 +280,11 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
         setDevicesState({
           status: "error",
+
           message:
             errorPayload?.error.message ??
             "No fue posible cargar los vehículos.",
+
           retryable: errorPayload?.error.retryable ?? true,
         });
 
@@ -290,8 +319,10 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
 
       setDevicesState({
         status: "error",
+
         message:
           "No pudimos comunicarnos con la aplicación. Revisa tu conexión y vuelve a intentarlo.",
+
         retryable: true,
       });
     }
@@ -305,8 +336,99 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
     };
   }, [loadDevices]);
 
+  /*
+   * Resuelve la selección inicial en este orden:
+   *
+   * 1. Selección actual todavía válida.
+   * 2. Parámetro ?vehicle= de la URL.
+   * 3. Último vehículo guardado.
+   * 4. Primer vehículo de la lista estable.
+   */
+  useEffect(() => {
+    if (devicesState.status !== "success") {
+      return;
+    }
+
+    if (devices.length === 0) {
+      setSelectedDeviceId(null);
+
+      const url = new URL(window.location.href);
+
+      url.searchParams.delete("vehicle");
+
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+
+      return;
+    }
+
+    const currentSelectionIsValid =
+      selectedDeviceId !== null &&
+      devices.some((device) => device.id === selectedDeviceId);
+
+    if (currentSelectionIsValid) {
+      return;
+    }
+
+    const url = new URL(window.location.href);
+
+    const urlDeviceId = parseDeviceId(url.searchParams.get("vehicle"));
+
+    let storedDeviceId: number | null = null;
+
+    try {
+      storedDeviceId = parseDeviceId(
+        window.localStorage.getItem(selectionStorageKey),
+      );
+    } catch {
+      storedDeviceId = null;
+    }
+
+    const firstDevice = devices[0];
+
+    if (!firstDevice) {
+      return;
+    }
+
+    let nextDeviceId: number = firstDevice.id;
+
+    if (
+      urlDeviceId !== null &&
+      devices.some((device) => device.id === urlDeviceId)
+    ) {
+      nextDeviceId = urlDeviceId;
+    } else if (
+      storedDeviceId !== null &&
+      devices.some((device) => device.id === storedDeviceId)
+    ) {
+      nextDeviceId = storedDeviceId;
+    }
+
+    persistDeviceSelection(nextDeviceId);
+  }, [
+    devices,
+    devicesState.status,
+    persistDeviceSelection,
+    selectedDeviceId,
+    selectionStorageKey,
+  ]);
+
   return (
     <div className="min-h-dvh bg-app text-foreground">
+      <a
+        href="#fleet-data-heading"
+        className="fixed left-3 top-3 z-50 -translate-y-20 rounded-control bg-foreground px-3 py-2 text-sm font-semibold text-app transition-transform duration-150 ease-out focus:translate-y-0"
+      >
+        Saltar al monitor
+      </a>
+
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {selectedDevice ? `Vehículo seleccionado: ${selectedDevice.name}` : ""}
+      </div>
+
       <header className="border-b border-divider bg-surface">
         <div className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2 sm:px-6">
           <BrandLockup />
@@ -335,12 +457,12 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
         </div>
       </header>
 
-      <main className="p-4 sm:p-6">
+      <main className="p-3 sm:p-4">
         <section
           aria-labelledby="fleet-data-heading"
-          className="mx-auto max-w-6xl overflow-hidden rounded-panel border border-divider bg-surface"
+          className="flex min-h-[calc(100dvh-5.5rem)] flex-col overflow-hidden rounded-panel border border-divider bg-surface lg:h-[calc(100dvh-5.5rem)]"
         >
-          <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-divider px-4 py-3">
+          <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-divider px-4 py-3">
             <div>
               <h1
                 id="fleet-data-heading"
@@ -350,7 +472,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
               </h1>
 
               <p className="mt-0.5 text-xs text-muted">
-                Información disponible para el monitor operacional.
+                Selección y monitoreo de vehículos disponibles.
               </p>
             </div>
 
@@ -367,7 +489,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
           {devicesState.status === "error" && (
             <div
               role="alert"
-              className="flex min-h-64 items-center justify-center p-6"
+              className="flex min-h-64 flex-1 items-center justify-center p-6"
             >
               <div className="max-w-md text-center">
                 <ServerOff
@@ -400,11 +522,11 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
           )}
 
           {devicesState.status === "success" && (
-            <>
+            <div className="flex min-h-0 flex-1 flex-col">
               <FleetSummary meta={devicesState.data.meta} />
 
-              {devicesState.data.meta.total === 0 ? (
-                <div className="flex min-h-40 items-center justify-center border-t border-divider p-6">
+              {devices.length === 0 ? (
+                <div className="flex min-h-40 flex-1 items-center justify-center border-t border-divider p-6">
                   <div className="max-w-md text-center">
                     <Truck
                       aria-hidden="true"
@@ -424,14 +546,22 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                   </div>
                 </div>
               ) : (
-                <div className="border-t border-divider px-4 py-3">
-                  <p className="text-sm leading-6 text-secondary">
-                    La información de los vehículos está disponible y lista para
-                    la selección operacional.
-                  </p>
+                <div className="grid min-h-0 flex-1 border-t border-divider lg:grid-cols-[24rem_minmax(0,1fr)]">
+                  <div className="h-136 min-h-0 border-b border-divider lg:h-auto lg:border-b-0 lg:border-r">
+                    <VehicleList
+                      devices={devices}
+                      selectedDeviceId={selectedDeviceId}
+                      onSelectDevice={persistDeviceSelection}
+                      filterStorageKey={filterStorageKey}
+                    />
+                  </div>
+
+                  <div className="min-h-0">
+                    <SelectedVehiclePanel device={selectedDevice} />
+                  </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </section>
       </main>
