@@ -335,99 +335,97 @@ export function SelectedVehiclePanel({
             </div>
           )}
 
-          <div className="p-4">
-            <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2 xl:grid-cols-1">
-              <DetailItem label="Última posición">
-                <span className="flex flex-col gap-0.5">
-                  <time
-                    dateTime={position.fixTime ?? undefined}
-                    title={formatAbsoluteTimestamp(position.fixTime)}
-                    className="data-numeric"
-                  >
-                    {formatRelativeTimestamp(position.fixTime, now)}
-                  </time>
-
-                  <span className="data-numeric text-xs font-normal text-muted">
-                    {formatAbsoluteTimestamp(position.fixTime)}
-                  </span>
-                </span>
-              </DetailItem>
-
-              <DetailItem label="Rumbo">
-                <span
-                  key={`course-${position.id}`}
-                  className="data-numeric live-data-value"
+          <dl className="grid gap-px overflow-hidden bg-divider sm:grid-cols-2 xl:grid-cols-1">
+            <DetailItem label="Última posición">
+              <span className="flex flex-col gap-0.5">
+                <time
+                  dateTime={position.fixTime ?? undefined}
+                  title={formatAbsoluteTimestamp(position.fixTime)}
+                  className="data-numeric"
                 >
-                  {formatCourse(position.course)}
+                  {formatRelativeTimestamp(position.fixTime, now)}
+                </time>
+
+                <span className="data-numeric text-xs font-normal text-muted">
+                  {formatAbsoluteTimestamp(position.fixTime)}
                 </span>
-              </DetailItem>
+              </span>
+            </DetailItem>
 
-              <DetailItem label="Latitud">
-                <span className="data-numeric">
-                  {formatCoordinate(position.latitude, "latitude")}
-                </span>
-              </DetailItem>
+            <DetailItem label="Rumbo">
+              <span
+                key={`course-${position.id}`}
+                className="data-numeric live-data-value"
+              >
+                {formatCourse(position.course)}
+              </span>
+            </DetailItem>
 
-              <DetailItem label="Longitud">
-                <span className="data-numeric">
-                  {formatCoordinate(position.longitude, "longitude")}
-                </span>
-              </DetailItem>
+            <DetailItem label="Latitud">
+              <span className="data-numeric">
+                {formatCoordinate(position.latitude, "latitude")}
+              </span>
+            </DetailItem>
 
-              <DetailItem label="Batería">
-                <span
-                  key={`battery-${position.id}`}
-                  className="data-numeric live-data-value"
-                >
-                  {formatBattery(position.telemetry.batteryLevel)}
-                </span>
-              </DetailItem>
+            <DetailItem label="Longitud">
+              <span className="data-numeric">
+                {formatCoordinate(position.longitude, "longitude")}
+              </span>
+            </DetailItem>
 
-              <DetailItem label="Movimiento">
-                {booleanTelemetryLabel(
-                  position.telemetry.motion,
-                  "En movimiento",
-                  "Detenido",
-                )}
-              </DetailItem>
+            <DetailItem label="Batería">
+              <span
+                key={`battery-${position.id}`}
+                className="data-numeric live-data-value"
+              >
+                {formatBattery(position.telemetry.batteryLevel)}
+              </span>
+            </DetailItem>
 
-              <DetailItem label="Encendido">
-                {booleanTelemetryLabel(
-                  position.telemetry.ignition,
-                  "Encendido",
-                  "Apagado",
-                )}
-              </DetailItem>
+            <DetailItem label="Movimiento">
+              {booleanTelemetryLabel(
+                position.telemetry.motion,
+                "En movimiento",
+                "Detenido",
+              )}
+            </DetailItem>
 
-              <DetailItem label="Precisión GPS">
-                <span className="data-numeric">
-                  {formatMeters(position.accuracyMeters)}
-                </span>
-              </DetailItem>
+            <DetailItem label="Encendido">
+              {booleanTelemetryLabel(
+                position.telemetry.ignition,
+                "Encendido",
+                "Apagado",
+              )}
+            </DetailItem>
 
-              <DetailItem label="Altitud">
-                <span className="data-numeric">
-                  {formatMeters(position.altitudeMeters)}
-                </span>
-              </DetailItem>
+            <DetailItem label="Precisión GPS">
+              <span className="data-numeric">
+                {formatMeters(position.accuracyMeters)}
+              </span>
+            </DetailItem>
 
-              <DetailItem label="Protocolo">
-                {position.protocol ?? "No reportado"}
-              </DetailItem>
-            </dl>
+            <DetailItem label="Altitud">
+              <span className="data-numeric">
+                {formatMeters(position.altitudeMeters)}
+              </span>
+            </DetailItem>
 
-            {position.address && (
-              <div className="mt-3 border border-divider bg-surface-subtle p-3">
-                <p className="text-xs font-medium text-muted">
-                  Dirección aproximada
-                </p>
+            <DetailItem label="Protocolo">
+              {position.protocol ?? "No reportado"}
+            </DetailItem>
+          </dl>
 
-                <p className="mt-1 wrap-break-word text-sm leading-6 text-foreground">
-                  {position.address}
-                </p>
-              </div>
-            )}
-          </div>
+          {position.address && (
+            <div className="mt-3 border border-divider bg-surface-subtle p-3">
+              <p className="text-xs font-medium text-muted">
+                Dirección aproximada
+              </p>
+
+              <p className="mt-1 wrap-break-word text-sm leading-6 text-foreground">
+                {position.address}
+              </p>
+            </div>
+          )}
         </>
       )}
     </section>
