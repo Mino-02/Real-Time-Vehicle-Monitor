@@ -319,3 +319,278 @@ textarea::placeholder {
     box-shadow: none;
   }
 }
+
+/* =========================================================
+   Leaflet
+   ========================================================= */
+
+.leaflet-container {
+  z-index: 0;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-family: var(--font-inter), sans-serif;
+}
+
+.leaflet-container:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 1px var(--focus-offset);
+}
+
+.leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 6px !important;
+  box-shadow: var(--overlay-shadow) !important;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  width: 36px !important;
+  height: 36px !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  background: var(--surface-1) !important;
+  color: var(--text-1) !important;
+  font-size: 18px !important;
+  line-height: 36px !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom: 0 !important;
+}
+
+.leaflet-bar a:hover {
+  background: var(--surface-2) !important;
+}
+
+.leaflet-bar a.leaflet-disabled {
+  background: var(--surface-2) !important;
+  color: var(--text-disabled) !important;
+}
+
+.leaflet-bar a:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.leaflet-control-attribution {
+  border-radius: 4px 0 0 0;
+  background: var(--surface-1) !important;
+  color: var(--text-2) !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--accent-content) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: var(--overlay-shadow);
+}
+
+.leaflet-popup-tip {
+  border: 1px solid var(--border-default);
+  background: var(--surface-1);
+  box-shadow: none;
+}
+
+.leaflet-popup-content {
+  margin: 12px;
+  font-family: var(--font-inter), sans-serif;
+}
+
+.vehicle-map-popup {
+  min-width: 170px;
+}
+
+.vehicle-map-popup__heading {
+  margin: 0;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.vehicle-map-popup__status {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.vehicle-map-popup__details {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.vehicle-map-popup__details > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vehicle-map-popup__details dt {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.vehicle-map-popup__details dd {
+  margin: 0;
+  color: var(--text-1);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* =========================================================
+   Vehicle marker
+   ========================================================= */
+
+.vehicle-marker-root {
+  border: 0;
+  background: transparent;
+}
+
+.vehicle-marker {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+
+.vehicle-marker__surface {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid var(--accent-content);
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: 0 0 0 1px var(--focus-offset);
+}
+
+.vehicle-marker__direction {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  transform: rotate(var(--vehicle-course, 0deg));
+  transform-origin: center;
+  will-change: transform;
+}
+
+.vehicle-marker__direction svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.vehicle-marker__status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface-1);
+}
+
+/*
+ * Normalidad deliberadamente neutral.
+ */
+.vehicle-marker--online .vehicle-marker__status {
+  border-radius: 50%;
+  background: var(--normal-fg);
+}
+
+/*
+ * Offline utiliza un cuadrado, no solo un color.
+ */
+.vehicle-marker--offline .vehicle-marker__status {
+  border-radius: 1px;
+  background: var(--offline-fg);
+}
+
+/*
+ * Unknown utiliza una forma de rombo.
+ */
+.vehicle-marker--unknown .vehicle-marker__status {
+  border-radius: 1px;
+  background: var(--info-fg);
+  transform: rotate(45deg);
+}
+
+/*
+ * Disabled utiliza un indicador vacío.
+ */
+.vehicle-marker--disabled .vehicle-marker__status {
+  border: 2px solid var(--offline-fg);
+  border-radius: 50%;
+  background: var(--surface-1);
+}
+
+.vehicle-marker-root:focus-visible {
+  outline: none;
+}
+
+.vehicle-marker-root:focus-visible .vehicle-marker__surface {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 1px var(--focus-offset);
+}
+
+/* =========================================================
+   Real-time value update
+   ========================================================= */
+
+@keyframes live-data-fade {
+  from {
+    opacity: 0.72;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.live-data-value {
+  animation: live-data-fade 180ms var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-data-value {
+    animation: none;
+  }
+
+  .vehicle-marker__direction {
+    will-change: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .vehicle-marker__surface {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .vehicle-marker-root:focus-visible .vehicle-marker__surface {
+    outline: 3px solid Highlight;
+  }
+}

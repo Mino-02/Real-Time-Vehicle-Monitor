@@ -12,6 +12,8 @@ import { FleetSummary } from "@/components/monitor/fleet-summary";
 import { SelectedVehiclePanel } from "@/components/monitor/selected-vehicle-panel";
 import { VehicleList } from "@/components/monitor/vehicle-list";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { VehicleMapPanel } from "@/components/map/vehicle-map-panel";
+import { useVehiclePosition } from "@/hooks/use-vehicle-position";
 
 import type {
   ApiErrorResponse,
@@ -220,6 +222,10 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
   const selectedDevice = useMemo(
     () => devices.find((device) => device.id === selectedDeviceId) ?? null,
     [devices, selectedDeviceId],
+  );
+
+  const { state: positionState, refresh: refreshPosition } = useVehiclePosition(
+    selectedDevice?.id ?? null,
   );
 
   const persistDeviceSelection = useCallback(
@@ -546,7 +552,7 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                   </div>
                 </div>
               ) : (
-                <div className="grid min-h-0 flex-1 border-t border-divider lg:grid-cols-[24rem_minmax(0,1fr)]">
+                <div className="grid min-h-0 flex-1 border-t border-divider lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
                   <div className="h-136 min-h-0 border-b border-divider lg:h-auto lg:border-b-0 lg:border-r">
                     <VehicleList
                       devices={devices}
@@ -556,8 +562,22 @@ export function MonitorWorkspace({ user }: MonitorWorkspaceProps) {
                     />
                   </div>
 
-                  <div className="min-h-0">
-                    <SelectedVehiclePanel device={selectedDevice} />
+                  <div className="grid min-h-0 min-w-0 grid-rows-[minmax(28rem,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-1">
+                    <div className="min-h-112 min-w-0 border-b border-divider xl:min-h-0 xl:border-b-0 xl:border-r">
+                      <VehicleMapPanel
+                        device={selectedDevice}
+                        positionState={positionState}
+                        onRetry={refreshPosition}
+                      />
+                    </div>
+
+                    <div className="min-h-0">
+                      <SelectedVehiclePanel
+                        device={selectedDevice}
+                        positionState={positionState}
+                        onRetry={refreshPosition}
+                      />
+                    </div>
                   </div>
                 </div>
               )}

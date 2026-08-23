@@ -20,6 +20,45 @@ export type DeviceSummary = {
   model: string | null;
 };
 
+export type PositionTelemetry = {
+  batteryLevel: number | null;
+  ignition: boolean | null;
+  motion: boolean | null;
+};
+
+export type VehiclePosition = {
+  id: number;
+  deviceId: number;
+
+  protocol: string | null;
+
+  serverTime: string | null;
+  deviceTime: string | null;
+  fixTime: string | null;
+
+  valid: boolean;
+
+  latitude: number;
+  longitude: number;
+
+  altitudeMeters: number | null;
+  accuracyMeters: number | null;
+
+  speedKnots: number;
+  speedKph: number;
+
+  course: number;
+
+  address: string | null;
+
+  telemetry: PositionTelemetry;
+};
+
+export type PositionResponse = {
+  position: VehiclePosition | null;
+  fetchedAt: string;
+};
+
 export type FleetMeta = {
   total: number;
   online: number;
@@ -41,6 +80,7 @@ export type ApiErrorCode =
   | "SESSION_EXPIRED"
   | "SESSION_ERROR"
   | "DEVICES_FORBIDDEN"
+  | "POSITION_FORBIDDEN"
   | "RATE_LIMITED"
   | "TRACCAR_TIMEOUT"
   | "TRACCAR_UNAVAILABLE"

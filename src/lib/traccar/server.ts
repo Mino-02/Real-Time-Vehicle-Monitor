@@ -4,6 +4,7 @@ import type {
   DeviceConnectionStatus,
   DeviceSummary,
   SessionUser,
+  VehiclePosition,
 } from "./types";
 
 export const TRACCAR_SESSION_COOKIE = "simon_traccar_session";
@@ -76,6 +77,99 @@ function nullableString(value: unknown): string | null {
   const normalizedValue = value.trim();
 
   return normalizedValue || null;
+}
+
+function finiteNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim().length > 0) {
+    const parsedValue = Number(value);
+
+    if (Number.isFinite(parsedValue)) {
+      return parsedValue;
+    }
+  }
+
+  return null;
+}
+
+function nullableBoolean(value: unknown): boolean | null {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (typeof value === "number") {
+    if (value === 1) {
+      return true;
+    }
+
+    if (value === 0) {
+      return false;
+    }
+  }
+
+  if (typeof value === "string") {
+    const normalizedValue = value.trim().toLowerCase();
+
+    if (
+      normalizedValue === "true" ||
+      normalizedValue === "1" ||
+      normalizedValue === "on"
+    ) {
+      return true;
+    }
+
+    if (
+      normalizedValue === "false" ||
+      normalizedValue === "0" ||
+      normalizedValue === "off"
+    ) {
+      return false;
+    }
+  }
+
+  return null;
+}
+
+function nullableDateString(value: unknown): string | null {
+  const stringValue = nullableString(value);
+
+  if (!stringValue) {
+    return null;
+  }
+
+  const timestamp = Date.parse(stringValue);
+
+  if (Number.isNaN(timestamp)) {
+    return null;
+  }
+
+  return stringValue;
+}
+
+function getFirstAttribute(
+  attributes: Record<string, unknown>,
+  keys: string[],
+): unknown {
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(attributes, key)) {
+      return attributes[key];
+    }
+  }
+
+  return undefined;
+}
+
+function normalizeCourse(value: unknown): number {
+  const course = finiteNumber(value) ?? 0;
+
+  return ((course % 360) + 360) % 360;
+}
+
+function knotsToKilometersPerHour(knots: number): number {
+  return Math.round(knots * 1.852 * 10) / 10;
 }
 
 function normalizeDeviceStatus(value: unknown): DeviceConnectionStatus {
@@ -298,6 +392,132 @@ export function normalizeDevices(payload: unknown): DeviceSummary[] | null {
   });
 
   return devices;
+}
+
+function normalizePosition(payload: unknown): VehiclePosition | null {
+  if (!isRecord(payload)) {
+    return null;
+  }
+
+  const id = finiteNumber(payload.id);
+  const deviceId = finiteNumber(payload.deviceId);
+
+  const latitude = finiteNumber(payload.latitude);
+
+  const longitude = finiteNumber(payload.longitude);
+
+  if (id === null || !Number.isSafeInteger(id) || id <= 0) {
+    return null;
+  }
+
+  if (deviceId === null || !Number.isSafeInteger(deviceId) || deviceId <= 0) {
+    return null;
+  }
+
+  if (latitude === null || latitude < -90 || latitude > 90) {
+    return null;
+  }
+
+  if (longitude === null || longitude < -180 || longitude > 180) {
+    return null;
+  }
+
+  const rawSpeed = finiteNumber(payload.speed) ?? 0;
+
+  const speedKnots = Math.max(0, rawSpeed);
+
+  const attributes = isRecord(payload.attributes) ? payload.attributes : {};
+
+  /*
+   * Dependiendo del protocolo y la versión,
+   * la batería puede aparecer con nombres
+   * ligeramente diferentes.
+   */
+  const rawBatteryLevel = finiteNumber(
+    getFirstAttribute(attributes, ["batteryLevel", "battery", "batt"]),
+  );
+
+  const batteryLevel =
+    rawBatteryLevel === null
+      ? null
+      : Math.min(100, Math.max(0, rawBatteryLevel));
+
+  return {
+    id,
+    deviceId,
+
+    protocol: nullableString(payload.protocol),
+
+    serverTime: nullableDateString(payload.serverTime),
+
+    deviceTime: nullableDateString(payload.deviceTime),
+
+    fixTime:
+      nullableDateString(payload.fixTime) ??
+      nullableDateString(payload.deviceTime) ??
+      nullableDateString(payload.serverTime),
+
+    valid: payload.valid === true,
+
+    latitude,
+    longitude,
+
+    altitudeMeters: finiteNumber(payload.altitude),
+
+    accuracyMeters: finiteNumber(payload.accuracy),
+
+    speedKnots,
+    speedKph: knotsToKilometersPerHour(speedKnots),
+
+    course: normalizeCourse(payload.course),
+
+    address: nullableString(payload.address),
+
+    telemetry: {
+      batteryLevel,
+
+      ignition: nullableBoolean(getFirstAttribute(attributes, ["ignition"])),
+
+      motion: nullableBoolean(getFirstAttribute(attributes, ["motion"])),
+    },
+  };
+}
+
+function getPositionTimestamp(position: VehiclePosition): number {
+  const timestamp =
+    position.fixTime ?? position.deviceTime ?? position.serverTime;
+
+  if (!timestamp) {
+    return 0;
+  }
+
+  const parsedTimestamp = Date.parse(timestamp);
+
+  return Number.isNaN(parsedTimestamp) ? 0 : parsedTimestamp;
+}
+
+export function normalizePositions(payload: unknown): VehiclePosition[] | null {
+  if (!Array.isArray(payload)) {
+    return null;
+  }
+
+  const positions = payload
+    .map(normalizePosition)
+    .filter((position): position is VehiclePosition => position !== null);
+
+  positions.sort((firstPosition, secondPosition) => {
+    const timeDifference =
+      getPositionTimestamp(secondPosition) -
+      getPositionTimestamp(firstPosition);
+
+    if (timeDifference !== 0) {
+      return timeDifference;
+    }
+
+    return secondPosition.id - firstPosition.id;
+  });
+
+  return positions;
 }
 
 export async function getCurrentSession(
