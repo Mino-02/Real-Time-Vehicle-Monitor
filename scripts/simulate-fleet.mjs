@@ -59,26 +59,86 @@ const authorizationHeader = `Basic ${Buffer.from(
  * la demostración.
  */
 const ROUTE = [
-  { latitude: 4.64855, longitude: -74.10424 },
-  { latitude: 4.64918, longitude: -74.10271 },
-  { latitude: 4.65003, longitude: -74.10125 },
-  { latitude: 4.65114, longitude: -74.09986 },
-  { latitude: 4.65237, longitude: -74.09868 },
-  { latitude: 4.65373, longitude: -74.09774 },
-  { latitude: 4.65508, longitude: -74.09711 },
-  { latitude: 4.65637, longitude: -74.09689 },
-  { latitude: 4.65754, longitude: -74.09719 },
-  { latitude: 4.65855, longitude: -74.09791 },
-  { latitude: 4.65928, longitude: -74.09903 },
-  { latitude: 4.65959, longitude: -74.10042 },
-  { latitude: 4.65938, longitude: -74.10191 },
-  { latitude: 4.65865, longitude: -74.10321 },
-  { latitude: 4.65755, longitude: -74.10413 },
-  { latitude: 4.65618, longitude: -74.10459 },
-  { latitude: 4.65472, longitude: -74.10461 },
-  { latitude: 4.65335, longitude: -74.10434 },
-  { latitude: 4.65208, longitude: -74.10402 },
-  { latitude: 4.65079, longitude: -74.10391 },
+  {
+    latitude: 4.64855,
+    longitude: -74.10424,
+  },
+  {
+    latitude: 4.64918,
+    longitude: -74.10271,
+  },
+  {
+    latitude: 4.65003,
+    longitude: -74.10125,
+  },
+  {
+    latitude: 4.65114,
+    longitude: -74.09986,
+  },
+  {
+    latitude: 4.65237,
+    longitude: -74.09868,
+  },
+  {
+    latitude: 4.65373,
+    longitude: -74.09774,
+  },
+  {
+    latitude: 4.65508,
+    longitude: -74.09711,
+  },
+  {
+    latitude: 4.65637,
+    longitude: -74.09689,
+  },
+  {
+    latitude: 4.65754,
+    longitude: -74.09719,
+  },
+  {
+    latitude: 4.65855,
+    longitude: -74.09791,
+  },
+  {
+    latitude: 4.65928,
+    longitude: -74.09903,
+  },
+  {
+    latitude: 4.65959,
+    longitude: -74.10042,
+  },
+  {
+    latitude: 4.65938,
+    longitude: -74.10191,
+  },
+  {
+    latitude: 4.65865,
+    longitude: -74.10321,
+  },
+  {
+    latitude: 4.65755,
+    longitude: -74.10413,
+  },
+  {
+    latitude: 4.65618,
+    longitude: -74.10459,
+  },
+  {
+    latitude: 4.65472,
+    longitude: -74.10461,
+  },
+  {
+    latitude: 4.65335,
+    longitude: -74.10434,
+  },
+  {
+    latitude: 4.65208,
+    longitude: -74.10402,
+  },
+  {
+    latitude: 4.65079,
+    longitude: -74.10391,
+  },
 ];
 
 const vehicleDefinitions = [
@@ -308,11 +368,21 @@ async function sendPosition(vehicle, tick) {
 
   const battery = Math.max(24, 96 - ((tick + vehicle.routeOffset) % 72));
 
+  /*
+   * Se utiliza Unix timestamp en segundos
+   * para eliminar cualquier ambigüedad
+   * en el procesamiento de la fecha por
+   * parte del protocolo OsmAnd.
+   */
+  const timestampSeconds = Math.floor(Date.now() / 1000);
+
+  const sentAt = new Date(timestampSeconds * 1000).toISOString();
+
   trackerUrl.searchParams.set("id", vehicle.uniqueId);
 
   trackerUrl.searchParams.set("valid", "true");
 
-  trackerUrl.searchParams.set("timestamp", new Date().toISOString());
+  trackerUrl.searchParams.set("timestamp", String(timestampSeconds));
 
   trackerUrl.searchParams.set("lat", String(position.latitude));
 
@@ -341,15 +411,81 @@ async function sendPosition(vehicle, tick) {
     signal: AbortSignal.timeout(8_000),
   });
 
-  if (!response.ok) {
-    const responseText = await response.text();
+  const responseText = await response.text();
 
+  if (!response.ok) {
     throw new Error(
       `Posición rechazada para ${vehicle.name}: ${response.status} ${responseText}`,
     );
   }
 
-  return position;
+  return {
+    position,
+    sentAt,
+    trackerStatus: response.status,
+    trackerResponse: responseText.trim(),
+  };
+}
+
+/*
+ * Comprueba que Traccar no solo haya respondido
+ * HTTP 200 al envío, sino que realmente haya
+ * almacenado una posición reciente para el vehículo.
+ *
+ * Se utiliza únicamente como diagnóstico mientras
+ * se valida el simulador.
+ */
+async function verifyLatestPosition(vehicle, sentAt) {
+  const positions = await apiRequest("positions");
+
+  if (!Array.isArray(positions)) {
+    console.warn(
+      `[verificación] ${vehicle.name}: la API no devolvió una lista de posiciones`,
+    );
+
+    return false;
+  }
+
+  const latestPosition = positions.find(
+    (position) => position.deviceId === vehicle.traccarDevice.id,
+  );
+
+  if (!latestPosition) {
+    console.warn(
+      `[verificación] ${vehicle.name}: Traccar no devuelve una posición`,
+    );
+
+    return false;
+  }
+
+  const fixTime =
+    latestPosition.fixTime ??
+    latestPosition.deviceTime ??
+    latestPosition.serverTime ??
+    null;
+
+  const fixTimestamp = fixTime ? new Date(fixTime).getTime() : Number.NaN;
+
+  const ageMs = Date.now() - fixTimestamp;
+
+  /*
+   * Consideramos reciente una posición
+   * almacenada hace menos de 60 segundos.
+   */
+  const isFresh = Number.isFinite(fixTimestamp) && ageMs >= 0 && ageMs < 60_000;
+
+  console.log(
+    [
+      `[verificación] ${vehicle.name}`,
+      `deviceId=${vehicle.traccarDevice.id}`,
+      `positionId=${latestPosition.id}`,
+      `fixTime=${fixTime ?? "sin fecha"}`,
+      `enviado=${sentAt}`,
+      isFresh ? "OK" : "NO ACTUALIZADA",
+    ].join(" · "),
+  );
+
+  return isFresh;
 }
 
 async function runSimulationTick(vehicles, tick) {
@@ -359,11 +495,11 @@ async function runSimulationTick(vehicles, tick) {
 
   const results = await Promise.allSettled(
     activeVehicles.map(async (vehicle) => {
-      const position = await sendPosition(vehicle, tick);
+      const result = await sendPosition(vehicle, tick);
 
       return {
         vehicle,
-        position,
+        ...result,
       };
     }),
   );
@@ -388,6 +524,36 @@ async function runSimulationTick(vehicles, tick) {
 
   for (const failedResult of failedResults) {
     console.error(failedResult.reason);
+  }
+
+  /*
+   * Cada cinco ciclos verificamos un vehículo
+   * activo contra la API REST de Traccar.
+   *
+   * Con un intervalo de 8 segundos esto ocurre
+   * aproximadamente cada 40 segundos.
+   */
+  if (tick % 5 === 0 && successfulResults.length > 0) {
+    const firstSuccessful = successfulResults[0];
+
+    if (firstSuccessful.status === "fulfilled") {
+      const { vehicle, sentAt } = firstSuccessful.value;
+
+      try {
+        /*
+         * Pequeña espera para evitar consultar
+         * inmediatamente después del envío.
+         */
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        await verifyLatestPosition(vehicle, sentAt);
+      } catch (error) {
+        console.error(
+          `[verificación] No se pudo comprobar ${vehicle.name}:`,
+          error,
+        );
+      }
+    }
   }
 }
 
